@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    'internal_api' => [
+        'base_url' => env('API_BASE_URL', 'http://127.0.0.1:8001/api'),
+        'secret' => env('INTERNAL_API_SECRET', 'TARUMT_CRMS_2026_SECURE_KEY'),
+        'timeout' => (int) env('INTERNAL_API_TIMEOUT', 5),
+    ],
+
 ];

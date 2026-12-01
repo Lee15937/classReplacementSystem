@@ -1,7 +1,21 @@
 <?php
+/**
+ * Application Service Provider
+ *
+ * Configures pagination rendering and binds the Course & Subject GoF Facade.
+ *
+ * @author Ko Soon Lee (25WMR12907) - Course & Subject Module
+ */
 
 namespace App\Providers;
 
+use App\Facades\CourseSubjectManagementFacade;
+use App\Services\CourseModule\CourseService;
+use App\Services\CourseModule\CourseSubjectService;
+use App\Services\CourseModule\EnrollmentApiClient;
+use App\Services\CourseModule\SubjectService;
+use App\Services\CourseModule\TimetableApiClient;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -11,7 +25,15 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(CourseSubjectManagementFacade::class, function ($app) {
+            return new CourseSubjectManagementFacade(
+                $app->make(CourseService::class),
+                $app->make(SubjectService::class),
+                $app->make(CourseSubjectService::class),
+                $app->make(EnrollmentApiClient::class),
+                $app->make(TimetableApiClient::class),
+            );
+        });
     }
 
     /**
@@ -19,6 +41,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        Paginator::useBootstrapFive();
     }
 }
