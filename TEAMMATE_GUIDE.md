@@ -1,7 +1,79 @@
 # TAR UMT Class Replacement Management System (CRMS) — Team Integration Guide
 
 **Course:** BMIT3173 Integrative Programming (Practical Group 5, Group 2)  
+**GitHub Repository:** `https://github.com/Lee15937/classReplacementSystem.git`  
 **Database:** `class_replacement_system` (MySQL via XAMPP)
+
+---
+
+## 0. GitHub Setup & How to Upload Your Code (READ FIRST!)
+
+> **IMPORTANT TEAM RULE:** **NEVER push directly to `main`!**  
+> Always work on your own module branch and submit a **Pull Request (PR)** on GitHub so we can test before merging and easily revert if anything breaks.
+
+### Step A — First-Time Clone & Local Setup
+```bash
+# 1. Clone the repository
+git clone https://github.com/Lee15937/classReplacementSystem.git
+cd classReplacementSystem
+
+# 2. Install PHP dependencies
+composer install
+
+# 3. Create your local .env file and generate app key
+copy .env.example .env
+php artisan key:generate
+
+# 4. In phpMyAdmin (XAMPP), create an empty database named: class_replacement_system
+# 5. Run migrations & seeders (creates all 20 tables + sample TAR UMT data)
+php artisan migrate:fresh --seed
+```
+
+### Step B — Create Your Own Feature Branch Before Coding
+Pick **your assigned branch name** below:
+
+| Member | Module | Branch Name |
+| :--- | :--- | :--- |
+| Edison Wong Ka Wang (`25WMR09826`) | Module 1 — User & Enrollment | `module-1-user` |
+| Ko Soon Lee (`25WMR12907`) | Module 2 — Course & Subject | *(Completed on `main`)* |
+| Choi Kah Wai (`25WMR09822`) | Module 3 — ClassGroup & Timetable | `module-3-timetable` |
+| Gan Jue Yu (`25WMR01003`) | Module 4 — Venue & Allocation | `module-4-venue` |
+| Lee Mee Liang (`23WMR07651`) | Module 5 — Replacement & Appeal | `module-5-replacement` |
+
+```bash
+# Always pull the latest main first, then switch to your own branch
+git checkout main
+git pull origin main
+git checkout -b <your-branch-name>
+```
+
+### Step C — Where to Put Your Files (Zero Merge Conflicts)
+| Module | Controllers | Design Pattern Folder | Blade Views |
+| :--- | :--- | :--- | :--- |
+| **M1 (Edison)** | `app/Http/Controllers/UserModule/` | `app/Factories/` | `resources/views/admin/userModule/`, `lecturer/`, `student/` |
+| **M2 (Ko Soon Lee)** | `app/Http/Controllers/CourseModule/` | `app/Facades/` + `app/Services/CourseModule/` | `resources/views/admin/courseModule/` |
+| **M3 (Choi Kah Wai)** | `app/Http/Controllers/TimetableModule/` | `app/Mediator/` | `resources/views/admin/timetableModule/` |
+| **M4 (Gan Jue Yu)** | `app/Http/Controllers/VenueModule/` | `app/Decorators/` | `resources/views/admin/venueModule/` |
+| **M5 (Lee Mee Liang)** | `app/Http/Controllers/ReplacementModule/` | `app/Observers/` | `resources/views/admin/replacementModule/` |
+
+* Only add your own module routes under your own commented section in `routes/web.php` and `routes/api.php`.
+* All pages must extend `@extends('layouts.app')` so they automatically inherit the **TAR UMT University Portal UI** (`public/css/tarumt-crms.css`).
+* **Do NOT commit `.env`** (already ignored by `.gitignore`) and **do NOT edit other teammates' folders or break pre-built read-only APIs**.
+
+### Step D — How to Upload (Push) Your Work to GitHub
+```bash
+# 1. Check which files you modified (verify .env is NOT listed)
+git status
+
+# 2. Stage and commit your module changes
+git add .
+git commit -m "Module X: describe what you implemented"
+
+# 3. Push to YOUR OWN branch (NOT main!)
+git push origin <your-branch-name>
+```
+4. Open `https://github.com/Lee15937/classReplacementSystem` → click **"Compare & pull request"** → set base branch to `main` → write a short summary of what you added → click **"Create pull request"**.
+5. Notify the team chat so we can review, test (`php artisan test`), and merge into `main`.
 
 ---
 
@@ -116,8 +188,12 @@ Each member owns a dedicated top-level Design Pattern folder inside `app/` so Gi
 
 ---
 
-## 4. Coding Checklist (Assignment Rubric Reminder)
+## 4. Coding & Submission Checklist (Assignment Rubric Reminder)
 - Add `@author Your Full Name (Student ID)` header comment in every file you edit or create.
-- Use **Eloquent ORM** for all database queries (strict MVC).
+- Use **Eloquent ORM** for all database queries (strict MVC — mandatory).
 - Use `IfaResponse::success()` / `fail()` / `error()` on every REST API endpoint.
 - Always include `finally { DB::disconnect(); }` in API controllers.
+- **Before Final Submission (Sunday, 13th December 2026 — Week 6):**
+  1. **GitHub:** Push your final tested code on your module branch and open a Pull Request into `main`.
+  2. **Google Drive (Group Leader uploads):** Complete combined Laravel project + updated `database/sql/class_replacement_system.sql`.
+  3. **Google Classroom (Individual):** Submit your own Individual Report PDF (renamed with your full name) including the completed **AI Usage Disclosure Form**, covering PHP & MySQL, Design Patterns, Secure Coding Practices, and Web Service Technologies.
