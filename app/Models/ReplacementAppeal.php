@@ -1,8 +1,10 @@
 <?php
+
 /**
  * Eloquent Model: ReplacementAppeal (RA0001 format)
  *
  * @author Lee Mee Liang (23WMR07651) - Class Replacement & Appeal Module
+ *
  * @coauthor Ko Soon Lee (25WMR12907) - Shared ORM relationship setup
  */
 
@@ -17,8 +19,11 @@ class ReplacementAppeal extends Model
     use HasFactory;
 
     protected $table = 'replacement_appeals';
+
     protected $primaryKey = 'appealId';
+
     public $incrementing = false;
+
     protected $keyType = 'string';
 
     protected $fillable = [
@@ -26,6 +31,7 @@ class ReplacementAppeal extends Model
         'replacementId',
         'studentId',
         'reason',
+        'appealType',
         'evidencePath',
         'status',
         'adminRemarks',

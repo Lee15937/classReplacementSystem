@@ -1,23 +1,13 @@
-{{--
-  Starter View: Module 4 — Campus Venue & Facility Allocation
-  @author Gan Jue Yu (25WMR01003) - Campus Venue & Facility Allocation Module
-  @coauthor Ko Soon Lee (25WMR12907) - Starter scaffold
---}}
+{{-- @author Gan Jue Yu (25WMR01003) - Campus Venue & Facility Allocation Module --}}
 @extends('layouts.app')
 
-@section('title', 'Venues & Allocation (Module 4 Starter)')
-@section('header', 'Campus Venues & Facility Allocation')
+@section('title', 'Campus Venues')
+@section('header', 'Campus Venues & Allocations')
 @section('breadcrumb')
     <span>Module 4</span> <span>/</span> <span>Campus Venues</span>
 @endsection
 
 @section('content')
-<div class="alert alert-warning">
-    <strong>Teammate Starter Page (Gan Jue Yu · 25WMR01003):</strong>
-    Seeded Venues &amp; Allocations are displayed below.
-    TODO: Implement Venue CRUD, real-time slot availability checks, Decorator Pattern add-on equipment booking, and pessimistic DB locking.
-</div>
-
 <div class="card">
     <div class="card-header">
         <div class="card-title">Campus Venues</div>
@@ -25,26 +15,18 @@
     <div class="table-wrap">
         <table>
             <thead>
-                <tr>
-                    <th>Venue ID</th>
-                    <th>Venue Code</th>
-                    <th>Venue Name</th>
-                    <th>Building</th>
-                    <th>Type</th>
-                    <th>Capacity</th>
-                    <th>Status</th>
-                </tr>
+                <tr><th>Venue ID</th><th>Code / Name</th><th>Block</th><th>Type</th><th>Capacity</th><th>Amenities</th><th>Status</th></tr>
             </thead>
             <tbody>
-                @forelse($venues as $v)
+                @forelse($venues as $venue)
                     <tr>
-                        <td><strong>{{ $v->venueId }}</strong></td>
-                        <td><span class="badge badge-info">{{ $v->venueCode }}</span></td>
-                        <td>{{ $v->venueName }}</td>
-                        <td>{{ $v->building }}</td>
-                        <td>{{ $v->type }}</td>
-                        <td>{{ $v->capacity }}</td>
-                        <td><span class="badge {{ $v->status === 'available' ? 'badge-active' : 'badge-inactive' }}">{{ ucfirst($v->status) }}</span></td>
+                        <td><strong>{{ $venue->venueId }}</strong></td>
+                        <td>{{ $venue->venueCode }}<br>{{ $venue->venueName }}</td>
+                        <td>{{ $venue->block }}</td>
+                        <td>{{ $venue->venueType }}</td>
+                        <td>{{ $venue->capacity }}</td>
+                        <td>{{ $venue->amenities ?: '—' }}</td>
+                        <td><span class="badge {{ $venue->status === 'available' ? 'badge-active' : 'badge-inactive' }}">{{ ucfirst($venue->status) }}</span></td>
                     </tr>
                 @empty
                     <tr><td colspan="7" style="text-align:center;">No venues found.</td></tr>
@@ -53,5 +35,27 @@
         </table>
     </div>
     <div style="margin-top:16px;">{{ $venues->links() }}</div>
+</div>
+
+<div class="card">
+    <div class="card-header"><div class="card-title">Replacement Venue Allocations</div></div>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Allocation</th><th>Replacement</th><th>Venue</th><th>Date and time</th><th>Status</th></tr></thead>
+            <tbody>
+                @forelse($allocations as $allocation)
+                    <tr>
+                        <td><strong>{{ $allocation->allocationId }}</strong></td>
+                        <td>{{ $allocation->replacementId }}</td>
+                        <td>{{ $allocation->venue?->venueCode ?? $allocation->venueId }}</td>
+                        <td>{{ $allocation->allocationDate }} {{ substr($allocation->startTime, 0, 5) }}–{{ substr($allocation->endTime, 0, 5) }}</td>
+                        <td><span class="badge {{ $allocation->status === 'locked' ? 'badge-active' : 'badge-inactive' }}">{{ ucfirst($allocation->status) }}</span></td>
+                    </tr>
+                @empty
+                    <tr><td colspan="5" style="text-align:center;">No replacement venue allocations found.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
 </div>
 @endsection

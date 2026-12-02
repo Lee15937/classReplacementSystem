@@ -1,29 +1,70 @@
 <?php
+
 /**
- * Starter Design Pattern: Observer Pattern (Behavioral)
- * Folder: app/Observers/ (Module 5 — Lee Mee Liang)
- *
- * TODO (Lee Mee Liang - 23WMR07651):
- * Register this Observer in AppServiceProvider::boot() via ReplacementAppeal::observe(...)
- * or implement concrete notification observers to notify affected students & lecturers
- * whenever a Class Replacement or Student Appeal status changes.
- *
- * @author Lee Mee Liang (23WMR07651) - Class Replacement & Appeal Module
+ * Observer for appeal auditing, headcount refreshes and notifications.
  */
 
 namespace App\Observers;
 
+use App\Models\Replacement;
 use App\Models\ReplacementAppeal;
+use App\Models\ReplacementAppealAudit;
+use App\Models\User;
+use App\Notifications\ReplacementAppealNotification;
+use App\Services\ReplacementModule\ReplacementRosterService;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class ReplacementAppealObserver
 {
+    public function __construct(private readonly ReplacementRosterService $rosterService) {}
+
     public function created(ReplacementAppeal $appeal): void
     {
-        // TODO: Notify admin & log audit trail when a new appeal is submitted.
+        ReplacementAppealAudit::create([
+            'appealId' => $appeal->appealId,
+            'actorId' => Auth::id(),
+            'event' => 'submitted',
+            'oldStatus' => null,
+            'newStatus' => $appeal->status,
+            'created_at' => now(),
+        ]);
+
+        User::query()->where('role', 'admin')->each(function (User $admin) use ($appeal): void {
+            $admin->notify(new ReplacementAppealNotification($appeal, 'submitted'));
+        });
+
+        Log::info('Replacement appeal submitted.', ['appealId' => $appeal->appealId]);
     }
 
     public function updated(ReplacementAppeal $appeal): void
     {
-        // TODO: Trigger student/lecturer notification when status changes to approved/rejected.
+        if (! $appeal->wasChanged('status')) {
+            return;
+        }
+
+        ReplacementAppealAudit::create([
+            'appealId' => $appeal->appealId,
+            'actorId' => Auth::id(),
+            'event' => 'reviewed',
+            'oldStatus' => $appeal->getOriginal('status'),
+            'newStatus' => $appeal->status,
+            'created_at' => now(),
+        ]);
+
+        $replacement = Replacement::query()
+            ->with('timetable.classGroup')
+            ->lockForUpdate()
+            ->find($appeal->replacementId);
+        if ($replacement) {
+            $this->rosterService->sync($replacement);
+        }
+
+        $appeal->student?->notify(new ReplacementAppealNotification($appeal, 'reviewed'));
+
+        Log::info('Replacement appeal reviewed.', [
+            'appealId' => $appeal->appealId,
+            'status' => $appeal->status,
+        ]);
     }
 }

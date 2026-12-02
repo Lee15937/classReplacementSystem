@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Application Service Provider
  *
@@ -10,6 +11,8 @@
 namespace App\Providers;
 
 use App\Facades\CourseSubjectManagementFacade;
+use App\Models\ReplacementAppeal;
+use App\Observers\ReplacementAppealObserver;
 use App\Services\CourseModule\CourseService;
 use App\Services\CourseModule\CourseSubjectService;
 use App\Services\CourseModule\EnrollmentApiClient;
@@ -42,5 +45,6 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Paginator::useBootstrapFive();
+        ReplacementAppeal::observe(ReplacementAppealObserver::class);
     }
 }

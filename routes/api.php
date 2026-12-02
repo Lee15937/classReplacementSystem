@@ -1,4 +1,5 @@
 <?php
+
 /**
  * REST API Routes — TAR UMT Class Replacement Management System (Port 8001 API Provider)
  *
@@ -92,5 +93,6 @@ Route::middleware(['api.auth', 'throttle:60,1'])->group(function () {
      * ========================================================================= */
     Route::get('/replacements', [ReplacementAppealController::class, 'apiReplacements']);
     Route::get('/replacements/{id}', [ReplacementAppealController::class, 'apiShowReplacement']);
+    Route::get('/appeals/byStudent/{studentId}', [ReplacementAppealController::class, 'apiAppealsByStudent']);
     Route::get('/appeals/student/{studentId}', [ReplacementAppealController::class, 'apiAppealsByStudent']);
 });

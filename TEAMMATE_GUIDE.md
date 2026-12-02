@@ -167,24 +167,19 @@ Each member owns a dedicated top-level Design Pattern folder inside `app/` so Gi
   3. Consume Module 1 (`/api/users/lecturers`, `/api/enrollments/byClassGroup/{groupId}`), Module 2 (`/api/courseSubject`), and Module 4 (`/api/venues/available-slots`) APIs.
 
 ### Module 4 — Campus Venue & Facility Allocation (`Gan Jue Yu · 25WMR01003`)
-- **Already Provided:**
-  - Models: `Venue`, `VenueAllocation` (with `addons` JSON column and unique `replacementId`)
-  - Starter Controller, Pattern & View: `app/Http/Controllers/VenueModule/VenueController.php`, `app/Decorators/VenueAllocationDecorator.php`, `resources/views/admin/venueModule/index.blade.php`
-  - Starter API routes: `GET /api/venues`, `GET /api/venues/available-slots`, `POST /api/venues/allocate`, `DELETE /api/venues/release/{id}`
-- **What You Need to Implement:**
-  1. Complete **Decorator Pattern** in `app/Decorators/` (base venue booking + equipment add-on decorators stored into `venue_allocations.addons`).
-  2. Full Venue CRUD, real-time availability check against both `timetables` and `venue_allocations`, and pessimistic DB locking (`lockForUpdate()`) to prevent double-booking.
-  3. Complete `apiAvailableSlots`, `apiAllocate`, and `apiRelease` endpoints using `IfaResponse`.
+- Module 4 inventory CRUD and availability-matrix work is outside the current Module 5 implementation.
+- Module 5 uses the shared venue availability/allocation service to check room conflicts and reserve a room when a replacement is approved. The IFA allocation endpoint remains available for inter-module callers.
 
 ### Module 5 — Class Replacement & Appeal (`Lee Mee Liang · 23WMR07651`)
-- **Already Provided:**
-  - Models: `Replacement`, `ReplacementAppeal`
-  - Starter Controller, Pattern & View: `app/Http/Controllers/ReplacementModule/ReplacementAppealController.php`, `app/Observers/ReplacementAppealObserver.php`, `resources/views/admin/replacementModule/index.blade.php`
-  - Starter API routes: `GET /api/replacements`, `GET /api/replacements/{id}`, `GET /api/appeals/student/{studentId}`
-- **What You Need to Implement:**
-  1. Complete **Observer Pattern** in `app/Observers/` (register in `AppServiceProvider::boot()` + Student/Lecturer/Audit notifications).
-  2. Lecturer replacement request form, Admin approval/rejection workflow, and Student appeal submission & review workflow.
-  3. Consume Module 2 (`GET /api/subject/byCourseSubject/{id}`), Module 3 (`GET /api/timetables/{id}`), and Module 4 (`POST /api/venues/allocate`) APIs on Port 8001.
+- **Implemented:**
+  - Lecturer replacement requests, admin approval/rejection, student clash/medical appeals, a personal appeal tracker, and searchable/paginated admin review with private evidence downloads.
+  - `ReplacementAppealObserver` records audit events, notifies admins/students through database notifications, and syncs per-student replacement roster assignments and headcount after decisions.
+  - Approved replacements receive one roster row per active enrollee. An approved appeal marks that student `excused`; a rejected appeal leaves the student `assigned`.
+  - IFA APIs include `GET /api/replacements`, `GET /api/replacements/{id}`, and both `GET /api/appeals/byStudent/{studentId}` and the legacy `/api/appeals/student/{studentId}` route.
+  - Replacement requests verify lecturer ownership through Module 3's `GET /api/timetables/{id}` endpoint. Venue approval invokes the shared Module 4 availability/allocation service inside the same transaction so approval and room locking remain atomic; `POST /api/venues/allocate` remains available to other modules.
+- **Verification limitation:** Timetables are recurring weekly slots and there is no cancellation-occurrence source in the current schema. The form checks lecturer ownership and that the missed date matches the timetable weekday; administration must confirm that the class was cancelled.
+- **XSS defense:** Appeal reasons and admin remarks are sanitized with `strip_tags()` and rendered using Blade's escaped `{{ }}` output.
+- **Evidence security:** Uploads are limited to PDF/JPG/PNG (5 MB), checked using content-based MIME validation, stored under `storage/app/private`, and downloaded only through the admin evidence route. The private directory is outside the public web root.
 
 ---
 

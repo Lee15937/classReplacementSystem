@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Web Routes — TAR UMT Class Replacement Management System (Port 8000 Web Portal)
  *
@@ -26,7 +27,7 @@ use Illuminate\Support\Facades\Route;
  * ========================================================================= */
 
 Route::get('/', function () {
-    if (!Auth::check()) {
+    if (! Auth::check()) {
         return redirect()->route('login');
     }
 
@@ -112,11 +113,16 @@ Route::prefix('admin')
         // Module 3: Choi Kah Wai (25WMR09822)
         Route::get('/timetables', [TimetableController::class, 'index'])->name('timetables.index');
 
-        // Module 4: Gan Jue Yu (25WMR01003)
+        // Module 4: Campus venues
         Route::get('/venues', [VenueController::class, 'index'])->name('venues.index');
 
-        // Module 5: Lee Mee Liang (23WMR07651)
+        // Module 5: Replacement requests and student appeals
         Route::get('/appeals', [ReplacementAppealController::class, 'index'])->name('appeals.index');
+        Route::get('/appeals/{appealId}', [ReplacementAppealController::class, 'showAppeal'])->name('appeals.show');
+        Route::get('/appeals/{appealId}/evidence', [ReplacementAppealController::class, 'downloadEvidence'])->name('appeals.evidence');
+        Route::put('/appeals/{appealId}', [ReplacementAppealController::class, 'reviewAppeal'])->name('appeals.review');
+        Route::get('/replacements', [ReplacementAppealController::class, 'adminReplacements'])->name('replacements.index');
+        Route::put('/replacements/{replacementId}/decision', [ReplacementAppealController::class, 'decideReplacement'])->name('replacements.decision');
     });
 
 /* =========================================================================
@@ -128,6 +134,8 @@ Route::prefix('lecturer')
     ->middleware(['auth', 'role:lecturer'])
     ->group(function () {
         Route::get('/dashboard', [UserController::class, 'lecturerDashboard'])->name('dashboard');
+        Route::get('/replacements/create', [ReplacementAppealController::class, 'createReplacement'])->name('replacements.create');
+        Route::post('/replacements', [ReplacementAppealController::class, 'storeReplacement'])->name('replacements.store');
     });
 
 Route::prefix('student')
@@ -135,4 +143,7 @@ Route::prefix('student')
     ->middleware(['auth', 'role:student'])
     ->group(function () {
         Route::get('/dashboard', [UserController::class, 'studentDashboard'])->name('dashboard');
+        Route::get('/appeals', [ReplacementAppealController::class, 'myAppeals'])->name('appeals.index');
+        Route::get('/replacements/{replacementId}/appeal', [ReplacementAppealController::class, 'createAppeal'])->name('appeals.create');
+        Route::post('/replacements/{replacementId}/appeal', [ReplacementAppealController::class, 'storeAppeal'])->name('appeals.store');
     });

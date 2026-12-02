@@ -85,17 +85,29 @@
                     <span>Replacements &amp; Appeals</span>
                     <span class="nav-tag">M5</span>
                 </a>
+                <a class="nav-link {{ request()->routeIs('admin.replacements*') ? 'active' : '' }}" href="{{ route('admin.replacements.index') }}">
+                    <span>Replacement Requests</span>
+                    <span class="nav-tag">M5</span>
+                </a>
             @elseif($currentUser->role === 'lecturer')
                 <div class="nav-section">Lecturer Portal</div>
                 <a class="nav-link {{ request()->routeIs('lecturer.dashboard') ? 'active' : '' }}" href="{{ route('lecturer.dashboard') }}">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
                     <span>Lecturer Dashboard</span>
                 </a>
+                <a class="nav-link {{ request()->routeIs('lecturer.replacements*') ? 'active' : '' }}" href="{{ route('lecturer.replacements.create') }}">
+                    <span>Request Replacement</span>
+                    <span class="nav-tag">M5</span>
+                </a>
             @else
                 <div class="nav-section">Student Portal</div>
                 <a class="nav-link {{ request()->routeIs('student.dashboard') ? 'active' : '' }}" href="{{ route('student.dashboard') }}">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
                     <span>Student Dashboard</span>
+                </a>
+                <a class="nav-link {{ request()->routeIs('student.appeals*') ? 'active' : '' }}" href="{{ route('student.appeals.index') }}">
+                    <span>My Replacement Appeals</span>
+                    <span class="nav-tag">M5</span>
                 </a>
             @endif
         </nav>
