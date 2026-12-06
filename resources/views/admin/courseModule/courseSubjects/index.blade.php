@@ -7,7 +7,10 @@
 @section('title', 'Course-Subject Mapping')
 @section('header', 'Course-Subject Curriculum Mapping')
 @section('breadcrumb')
-    <span>Module 2</span> <span>/</span> <span>Course-Subject Mapping</span>
+    <span>Curriculum</span> <span>/</span> <span>Course-Subject Mapping</span>
+@endsection
+@section('header_actions')
+    <a href="{{ route('admin.courseSubjects.create') }}" class="btn btn-primary">+ Add Mapping</a>
 @endsection
 
 @section('content')
@@ -33,10 +36,6 @@
             <div class="card-title">Curriculum Mappings (Course ↔ Subject)</div>
             <div class="card-subtitle">Associate TAR UMT subjects to academic programmes and inspect live scheduled timetable sessions.</div>
         </div>
-        <a href="{{ route('admin.courseSubjects.create') }}" class="btn btn-crimson">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            <span>Add Mapping</span>
-        </a>
     </div>
 
     <div class="toolbar">
@@ -53,9 +52,9 @@
                     </option>
                 @endforeach
             </select>
-            <button type="submit" class="btn btn-primary btn-sm" style="height:38px;padding:0 16px;">Apply Filter</button>
+            <button type="submit" class="btn btn-primary">Search</button>
             @if($search || $selectedCourseId)
-                <a href="{{ route('admin.courseSubjects.index') }}" class="btn btn-secondary btn-sm" style="height:38px;padding:0 14px;">Reset</a>
+                <a href="{{ route('admin.courseSubjects.index') }}" class="btn btn-secondary">Reset</a>
             @endif
         </form>
     </div>
