@@ -119,6 +119,7 @@ Route::prefix('admin')
         Route::post('/venues', [VenueController::class, 'store'])->name('venues.store');
         Route::get('/venues/{venueId}/edit', [VenueController::class, 'edit'])->name('venues.edit');
         Route::put('/venues/{venueId}', [VenueController::class, 'update'])->name('venues.update');
+        Route::delete('/venues/{venueId}', [VenueController::class, 'destroy'])->name('venues.destroy');
         
         Route::get('/venues/availability', [VenueController::class, 'availabilityMatrix'])->name('venues.availability');
 

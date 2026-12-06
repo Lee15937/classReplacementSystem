@@ -138,6 +138,29 @@ class VenueController extends Controller
             ->route('admin.venues.index')
             ->with('success', "Venue {$venue->venueId} ({$venue->venueCode}) updated successfully.");
     }
+    
+    public function destroy(string $venueId): RedirectResponse
+    {
+        $venue = Venue::where('venueId', $venueId)->first();
+        if (! $venue) {
+            abort(404, 'Venue not found.');
+        }
+
+        // Prevent deletion if the venue is referenced in replacement allocations
+        $hasAllocations = VenueAllocation::where('venueId', $venueId)->exists();
+        if ($hasAllocations) {
+            return redirect()
+                ->route('admin.venues.index')
+                ->with('error', "Cannot delete venue {$venue->venueId} ({$venue->venueCode}) because it has existing allocations.");
+        }
+
+        $venueCode = $venue->venueCode;
+        $venue->delete();
+
+        return redirect()
+            ->route('admin.venues.index')
+            ->with('success', "Venue {$venueId} ({$venueCode}) deleted successfully.");
+    }
 
     /* =========================================================================
      * Exposed REST API Actions

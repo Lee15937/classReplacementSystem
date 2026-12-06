@@ -66,6 +66,11 @@
                         <td>
                             <div class="actions-cell">
                                 <a href="{{ route('admin.venues.edit', $venue->venueId) }}" class="btn btn-primary btn-sm">Edit</a>
+                                <form method="POST" action="{{ route('admin.venues.destroy', $venue->venueId) }}" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete venue {{ $venue->venueCode }}?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-crimson btn-sm">Delete</button>
+                                </form>
                             </div>
                         </td>
                     </tr>
