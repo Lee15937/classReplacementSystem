@@ -1,5 +1,5 @@
 {{--
-  Course-Subject Mapping — Detail View (Visual Timetable Session Cards from Module 3 API)
+  Course-Subject Mapping — Ant Design Detail View (Descriptions + Weekly Schedule Cards)
   @author Ko Soon Lee (25WMR12907) - Course & Subject Module
 --}}
 @extends('layouts.app')
@@ -8,6 +8,10 @@
 @section('header', 'Curriculum Mapping · ' . $mapping->courseSubjectId)
 @section('breadcrumb')
     <a href="{{ route('admin.courseSubjects.index') }}">Course-Subject Map</a> <span>/</span> <span>{{ $mapping->courseSubjectId }}</span>
+@endsection
+@section('header_actions')
+    <a href="{{ route('admin.courseSubjects.edit', $mapping->courseSubjectId) }}" class="btn btn-primary">Edit Mapping</a>
+    <a href="{{ route('admin.courseSubjects.index') }}" class="btn btn-secondary">Back to Mappings</a>
 @endsection
 
 @section('content')
@@ -25,26 +29,36 @@
     </div>
 </div>
 
-<div class="hero-banner">
-    <div>
-        <div class="hero-eyebrow">{{ $mapping->courseSubjectId }} · {{ $mapping->course?->faculty ?? 'TAR UMT' }} Curriculum Link</div>
-        <div class="hero-title">{{ $mapping->course?->courseCode }} ↔ {{ $mapping->subject?->subjectCode }} · {{ $mapping->subject?->subjectName }}</div>
-        <p class="hero-desc">
-            Programme: {{ $mapping->course?->courseName }} &nbsp;|&nbsp;
-            {{ $mapping->subject?->creditHours }} Credit Hours ({{ $mapping->subject?->category }})
-        </p>
+<!-- Ant Design Bordered Descriptions -->
+<div class="card">
+    <div class="card-header">
+        <div class="card-title">Curriculum Association Summary</div>
+        <span class="badge badge-info">{{ $mapping->course?->faculty ?? 'TAR UMT' }}</span>
     </div>
-    <div class="hero-actions">
-        <a href="{{ route('admin.courseSubjects.edit', $mapping->courseSubjectId) }}" class="btn btn-crimson">Edit Mapping</a>
-        <a href="{{ route('admin.courseSubjects.index') }}" class="btn btn-ghost">← All Mappings</a>
-    </div>
+
+    <table class="ant-descriptions">
+        <tbody>
+            <tr>
+                <th>Mapping ID</th>
+                <td><span class="badge badge-navy">{{ $mapping->courseSubjectId }}</span></td>
+                <th>Course</th>
+                <td><span class="badge badge-info" style="margin-right:6px;">{{ $mapping->course?->courseCode }}</span> {{ $mapping->course?->courseName }}</td>
+            </tr>
+            <tr>
+                <th>Subject</th>
+                <td><span class="badge badge-core" style="margin-right:6px;">{{ $mapping->subject?->subjectCode }}</span> {{ $mapping->subject?->subjectName }}</td>
+                <th>Credits / Category</th>
+                <td>{{ $mapping->subject?->creditHours }} Credit Hours · {{ $mapping->subject?->category }}</td>
+            </tr>
+        </tbody>
+    </table>
 </div>
 
 <div class="card">
     <div class="card-header">
         <div>
-            <div class="card-title">Active Weekly Timetable Sessions</div>
-            <div class="card-subtitle">Live schedule sessions fetched from Module 3 Timetable REST API on Port 8001</div>
+            <div class="card-title">Active Weekly Timetable Sessions (Module 3 API)</div>
+            <div class="card-subtitle">Live schedule sessions fetched from Port 8001</div>
         </div>
         <span class="badge badge-navy">{{ $timetableApi['available'] ? count($timetables) : 0 }} Scheduled</span>
     </div>
@@ -54,7 +68,7 @@
             {{ $timetableApi['message'] }}
         </div>
     @elseif(count($timetables) === 0)
-        <p style="text-align:center;color:#64748B;padding:28px 0;font-size:0.9rem;">
+        <p style="text-align:center;color:var(--text-muted);padding:28px 0;font-size:14px;">
             No timetable sessions have been scheduled yet for this Course-Subject mapping.
         </p>
     @else
@@ -70,7 +84,7 @@
                     </div>
                     <div class="slot-time">
                         {{ $slot['startTime'] ?? '' }} – {{ $slot['endTime'] ?? '' }}
-                        <span style="font-weight:500;color:#64748B;margin-left:6px;">({{ $slot['timetableId'] ?? '-' }})</span>
+                        <span style="font-weight:400;color:var(--text-muted);margin-left:6px;">({{ $slot['timetableId'] ?? '-' }})</span>
                     </div>
                     <div class="slot-meta">
                         <div><strong>Class Group:</strong> <span class="badge badge-core">{{ $slot['classGroup']['groupCode'] ?? ($slot['classGroupId'] ?? '-') }}</span></div>
@@ -78,7 +92,7 @@
                         <div>
                             <strong>Venue:</strong> {{ $slot['venue']['venueCode'] ?? ($slot['venueId'] ?? '-') }}
                             @if(!empty($slot['venue']['building']))
-                                <span style="color:#64748B;">· {{ $slot['venue']['building'] }}</span>
+                                <span style="color:var(--text-muted);">· {{ $slot['venue']['building'] }}</span>
                             @endif
                         </div>
                     </div>

@@ -103,7 +103,7 @@ CREATE TABLE `class_groups` (
 
 LOCK TABLES `class_groups` WRITE;
 /*!40000 ALTER TABLE `class_groups` DISABLE KEYS */;
-INSERT INTO `class_groups` VALUES ('CG0001','RSD3S2G5','C0001',2026,2,30,'active','2026-12-01 09:55:51','2026-12-01 09:55:51'),('CG0002','RSD3S2G1','C0001',2026,2,30,'active','2026-12-01 09:55:51','2026-12-01 09:55:51'),('CG0003','RIS3S2G2','C0002',2026,2,25,'active','2026-12-01 09:55:51','2026-12-01 09:55:51'),('CG0004','RSW3S2G1','C0003',2026,2,30,'active','2026-12-01 09:55:51','2026-12-01 09:55:51');
+INSERT INTO `class_groups` VALUES ('CG0001','RSD3S2G5','C0001',2026,2,30,'active','2026-12-06 03:45:23','2026-12-06 03:45:23'),('CG0002','RSD3S2G1','C0001',2026,2,30,'active','2026-12-06 03:45:23','2026-12-06 03:45:23'),('CG0003','RIS3S2G2','C0002',2026,2,25,'active','2026-12-06 03:45:23','2026-12-06 03:45:23'),('CG0004','RSW3S2G1','C0003',2026,2,30,'active','2026-12-06 03:45:23','2026-12-06 03:45:23');
 /*!40000 ALTER TABLE `class_groups` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -140,7 +140,7 @@ CREATE TABLE `course_enrollments` (
 
 LOCK TABLES `course_enrollments` WRITE;
 /*!40000 ALTER TABLE `course_enrollments` DISABLE KEYS */;
-INSERT INTO `course_enrollments` VALUES ('CE0001','U0005','C0001','CG0001',2026,2,'active','2026-12-01 09:55:51','2026-12-01 09:55:51'),('CE0002','U0006','C0001','CG0001',2026,2,'active','2026-12-01 09:55:51','2026-12-01 09:55:51'),('CE0003','U0007','C0001','CG0001',2026,2,'active','2026-12-01 09:55:51','2026-12-01 09:55:51'),('CE0004','U0008','C0002','CG0003',2026,2,'active','2026-12-01 09:55:51','2026-12-01 09:55:51'),('CE0005','U0009','C0003','CG0004',2026,2,'active','2026-12-01 09:55:51','2026-12-01 09:55:51');
+INSERT INTO `course_enrollments` VALUES ('CE0001','U0005','C0001','CG0001',2026,2,'active','2026-12-06 03:45:23','2026-12-06 03:45:23'),('CE0002','U0006','C0001','CG0001',2026,2,'active','2026-12-06 03:45:23','2026-12-06 03:45:23'),('CE0003','U0007','C0001','CG0001',2026,2,'active','2026-12-06 03:45:23','2026-12-06 03:45:23'),('CE0004','U0008','C0002','CG0003',2026,2,'active','2026-12-06 03:45:23','2026-12-06 03:45:23'),('CE0005','U0009','C0003','CG0004',2026,2,'active','2026-12-06 03:45:23','2026-12-06 03:45:23');
 /*!40000 ALTER TABLE `course_enrollments` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -171,7 +171,7 @@ CREATE TABLE `course_subjects` (
 
 LOCK TABLES `course_subjects` WRITE;
 /*!40000 ALTER TABLE `course_subjects` DISABLE KEYS */;
-INSERT INTO `course_subjects` VALUES ('CS0001','C0001','S0001','2026-12-01 09:55:51','2026-12-01 09:55:51'),('CS0002','C0001','S0002','2026-12-01 09:55:51','2026-12-01 09:55:51'),('CS0003','C0001','S0003','2026-12-01 09:55:51','2026-12-01 09:55:51'),('CS0004','C0001','S0006','2026-12-01 09:55:51','2026-12-01 09:55:51'),('CS0005','C0002','S0001','2026-12-01 09:55:51','2026-12-01 09:55:51'),('CS0006','C0002','S0004','2026-12-01 09:55:51','2026-12-01 09:55:51'),('CS0007','C0003','S0002','2026-12-01 09:55:51','2026-12-01 09:55:51'),('CS0008','C0003','S0005','2026-12-01 09:55:51','2026-12-01 09:55:51'),('CS0009','C0004','S0004','2026-12-01 09:55:51','2026-12-01 09:55:51');
+INSERT INTO `course_subjects` VALUES ('CS0001','C0001','S0001','2026-12-06 03:45:23','2026-12-06 03:45:23'),('CS0002','C0001','S0002','2026-12-06 03:45:23','2026-12-06 03:45:23'),('CS0003','C0001','S0003','2026-12-06 03:45:23','2026-12-06 03:45:23'),('CS0004','C0001','S0006','2026-12-06 03:45:23','2026-12-06 03:45:23'),('CS0005','C0002','S0001','2026-12-06 03:45:23','2026-12-06 03:45:23'),('CS0006','C0002','S0004','2026-12-06 03:45:23','2026-12-06 03:45:23'),('CS0007','C0003','S0002','2026-12-06 03:45:23','2026-12-06 03:45:23'),('CS0008','C0003','S0005','2026-12-06 03:45:23','2026-12-06 03:45:23'),('CS0009','C0004','S0004','2026-12-06 03:45:23','2026-12-06 03:45:23');
 /*!40000 ALTER TABLE `course_subjects` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -201,7 +201,7 @@ CREATE TABLE `courses` (
 
 LOCK TABLES `courses` WRITE;
 /*!40000 ALTER TABLE `courses` DISABLE KEYS */;
-INSERT INTO `courses` VALUES ('C0001','RSD','Bachelor of Information Technology (Honours) in Software Systems Development','Faculty of Computing and Information Technology (FOCS)','active','2026-12-01 09:55:51','2026-12-01 09:55:51'),('C0002','RIS','Bachelor of Information Systems (Honours) in Enterprise Information Systems','Faculty of Computing and Information Technology (FOCS)','active','2026-12-01 09:55:51','2026-12-01 09:55:51'),('C0003','RSW','Bachelor of Software Engineering (Honours)','Faculty of Computing and Information Technology (FOCS)','active','2026-12-01 09:55:51','2026-12-01 09:55:51'),('C0004','RDS','Bachelor of Computer Science (Honours) in Data Science','Faculty of Computing and Information Technology (FOCS)','active','2026-12-01 09:55:51','2026-12-01 09:55:51'),('C0005','RAC','Bachelor of Accounting (Honours)','Faculty of Accountancy, Finance and Business (FAFB)','inactive','2026-12-01 09:55:51','2026-12-01 09:55:51');
+INSERT INTO `courses` VALUES ('C0001','RSD','Bachelor of Information Technology (Honours) in Software Systems Development','Faculty of Computing and Information Technology (FOCS)','active','2026-12-06 03:45:23','2026-12-06 03:45:23'),('C0002','RIS','Bachelor of Information Systems (Honours) in Enterprise Information Systems','Faculty of Computing and Information Technology (FOCS)','active','2026-12-06 03:45:23','2026-12-06 03:45:23'),('C0003','RSW','Bachelor of Software Engineering (Honours)','Faculty of Computing and Information Technology (FOCS)','active','2026-12-06 03:45:23','2026-12-06 03:45:23'),('C0004','RDS','Bachelor of Computer Science (Honours) in Data Science','Faculty of Computing and Information Technology (FOCS)','active','2026-12-06 03:45:23','2026-12-06 03:45:23'),('C0005','RAC','Bachelor of Accounting (Honours)','Faculty of Accountancy, Finance and Business (FAFB)','inactive','2026-12-06 03:45:23','2026-12-06 03:45:23');
 /*!40000 ALTER TABLE `courses` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -306,7 +306,7 @@ CREATE TABLE `migrations` (
   `migration` varchar(255) NOT NULL,
   `batch` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=15 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=19 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -315,8 +315,38 @@ CREATE TABLE `migrations` (
 
 LOCK TABLES `migrations` WRITE;
 /*!40000 ALTER TABLE `migrations` DISABLE KEYS */;
-INSERT INTO `migrations` VALUES (1,'0001_01_01_000000_create_users_table',1),(2,'0001_01_01_000001_create_cache_table',1),(3,'0001_01_01_000002_create_jobs_table',1),(4,'2026_12_01_164538_create_personal_access_tokens_table',1),(5,'2026_12_02_000001_create_courses_table',1),(6,'2026_12_02_000002_create_subjects_table',1),(7,'2026_12_02_000003_create_course_subjects_table',1),(8,'2026_12_02_000004_create_class_groups_table',1),(9,'2026_12_02_000005_create_course_enrollments_table',1),(10,'2026_12_02_000006_create_venues_table',1),(11,'2026_12_02_000007_create_timetables_table',1),(12,'2026_12_02_000008_create_replacements_table',1),(13,'2026_12_02_000009_create_venue_allocations_table',1),(14,'2026_12_02_000010_create_replacement_appeals_table',1);
+INSERT INTO `migrations` VALUES (1,'0001_01_01_000000_create_users_table',1),(2,'0001_01_01_000001_create_cache_table',1),(3,'0001_01_01_000002_create_jobs_table',1),(4,'2026_12_01_164538_create_personal_access_tokens_table',1),(5,'2026_12_02_000001_create_courses_table',1),(6,'2026_12_02_000002_create_subjects_table',1),(7,'2026_12_02_000003_create_course_subjects_table',1),(8,'2026_12_02_000004_create_class_groups_table',1),(9,'2026_12_02_000005_create_course_enrollments_table',1),(10,'2026_12_02_000006_create_venues_table',1),(11,'2026_12_02_000007_create_timetables_table',1),(12,'2026_12_02_000008_create_replacements_table',1),(13,'2026_12_02_000009_create_venue_allocations_table',1),(14,'2026_12_02_000010_create_replacement_appeals_table',1),(15,'2026_12_02_000011_extend_replacements_for_venue_requests',1),(16,'2026_12_02_000012_create_replacement_appeal_audits_table',1),(17,'2026_12_02_000013_create_notifications_table',1),(18,'2026_12_02_000014_create_replacement_rosters_table',1);
 /*!40000 ALTER TABLE `migrations` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `notifications`
+--
+
+DROP TABLE IF EXISTS `notifications`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `notifications` (
+  `id` char(36) NOT NULL,
+  `type` varchar(255) NOT NULL,
+  `notifiable_type` varchar(255) NOT NULL,
+  `notifiable_id` varchar(20) NOT NULL,
+  `data` text NOT NULL,
+  `read_at` timestamp NULL DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `notifications_notifiable_type_notifiable_id_index` (`notifiable_type`,`notifiable_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `notifications`
+--
+
+LOCK TABLES `notifications` WRITE;
+/*!40000 ALTER TABLE `notifications` DISABLE KEYS */;
+/*!40000 ALTER TABLE `notifications` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -378,6 +408,38 @@ LOCK TABLES `personal_access_tokens` WRITE;
 UNLOCK TABLES;
 
 --
+-- Table structure for table `replacement_appeal_audits`
+--
+
+DROP TABLE IF EXISTS `replacement_appeal_audits`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `replacement_appeal_audits` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `appealId` varchar(20) NOT NULL,
+  `actorId` varchar(20) DEFAULT NULL,
+  `event` varchar(30) NOT NULL,
+  `oldStatus` varchar(20) DEFAULT NULL,
+  `newStatus` varchar(20) NOT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `replacement_appeal_audits_appealid_foreign` (`appealId`),
+  KEY `replacement_appeal_audits_actorid_foreign` (`actorId`),
+  CONSTRAINT `replacement_appeal_audits_actorid_foreign` FOREIGN KEY (`actorId`) REFERENCES `users` (`userId`) ON DELETE SET NULL,
+  CONSTRAINT `replacement_appeal_audits_appealid_foreign` FOREIGN KEY (`appealId`) REFERENCES `replacement_appeals` (`appealId`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `replacement_appeal_audits`
+--
+
+LOCK TABLES `replacement_appeal_audits` WRITE;
+/*!40000 ALTER TABLE `replacement_appeal_audits` DISABLE KEYS */;
+/*!40000 ALTER TABLE `replacement_appeal_audits` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
 -- Table structure for table `replacement_appeals`
 --
 
@@ -389,6 +451,7 @@ CREATE TABLE `replacement_appeals` (
   `replacementId` varchar(20) NOT NULL,
   `studentId` varchar(20) NOT NULL,
   `reason` text NOT NULL,
+  `appealType` enum('clash','medical') DEFAULT NULL,
   `evidencePath` varchar(255) DEFAULT NULL,
   `status` enum('pending','approved','rejected') NOT NULL DEFAULT 'pending',
   `adminRemarks` text DEFAULT NULL,
@@ -396,7 +459,7 @@ CREATE TABLE `replacement_appeals` (
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`appealId`),
-  KEY `replacement_appeals_replacementid_foreign` (`replacementId`),
+  UNIQUE KEY `uq_replacement_appeal_student` (`replacementId`,`studentId`),
   KEY `replacement_appeals_studentid_foreign` (`studentId`),
   KEY `replacement_appeals_reviewedby_foreign` (`reviewedBy`),
   CONSTRAINT `replacement_appeals_replacementid_foreign` FOREIGN KEY (`replacementId`) REFERENCES `replacements` (`replacementId`) ON DELETE CASCADE ON UPDATE CASCADE,
@@ -411,8 +474,40 @@ CREATE TABLE `replacement_appeals` (
 
 LOCK TABLES `replacement_appeals` WRITE;
 /*!40000 ALTER TABLE `replacement_appeals` DISABLE KEYS */;
-INSERT INTO `replacement_appeals` VALUES ('RA0001','R0001','U0005','Clashes with elective consultation session on Friday afternoon.',NULL,'pending',NULL,NULL,'2026-12-01 09:55:51','2026-12-01 09:55:51');
+INSERT INTO `replacement_appeals` VALUES ('RA0001','R0001','U0005','Clashes with elective consultation session on Friday afternoon.',NULL,NULL,'pending',NULL,NULL,'2026-12-06 03:45:23','2026-12-06 03:45:23');
 /*!40000 ALTER TABLE `replacement_appeals` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `replacement_rosters`
+--
+
+DROP TABLE IF EXISTS `replacement_rosters`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `replacement_rosters` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `replacementId` varchar(20) NOT NULL,
+  `studentId` varchar(20) NOT NULL,
+  `appealId` varchar(20) DEFAULT NULL,
+  `status` enum('assigned','excused') NOT NULL DEFAULT 'assigned',
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_replacement_roster_student` (`replacementId`,`studentId`),
+  KEY `replacement_rosters_studentid_foreign` (`studentId`),
+  CONSTRAINT `replacement_rosters_replacementid_foreign` FOREIGN KEY (`replacementId`) REFERENCES `replacements` (`replacementId`) ON DELETE CASCADE,
+  CONSTRAINT `replacement_rosters_studentid_foreign` FOREIGN KEY (`studentId`) REFERENCES `users` (`userId`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `replacement_rosters`
+--
+
+LOCK TABLES `replacement_rosters` WRITE;
+/*!40000 ALTER TABLE `replacement_rosters` DISABLE KEYS */;
+/*!40000 ALTER TABLE `replacement_rosters` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -426,6 +521,7 @@ CREATE TABLE `replacements` (
   `replacementId` varchar(20) NOT NULL,
   `timetableId` varchar(20) NOT NULL,
   `requestedBy` varchar(20) NOT NULL,
+  `requestedVenueId` varchar(20) DEFAULT NULL,
   `originalDate` date NOT NULL,
   `replacementDate` date NOT NULL,
   `startTime` time NOT NULL,
@@ -434,10 +530,13 @@ CREATE TABLE `replacements` (
   `status` enum('pending','approved','rejected','cancelled') NOT NULL DEFAULT 'pending',
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
+  `headcount` smallint(5) unsigned NOT NULL DEFAULT 0,
   PRIMARY KEY (`replacementId`),
   KEY `replacements_timetableid_foreign` (`timetableId`),
   KEY `replacements_requestedby_foreign` (`requestedBy`),
+  KEY `replacements_requestedvenueid_foreign` (`requestedVenueId`),
   CONSTRAINT `replacements_requestedby_foreign` FOREIGN KEY (`requestedBy`) REFERENCES `users` (`userId`) ON UPDATE CASCADE,
+  CONSTRAINT `replacements_requestedvenueid_foreign` FOREIGN KEY (`requestedVenueId`) REFERENCES `venues` (`venueId`) ON DELETE SET NULL,
   CONSTRAINT `replacements_timetableid_foreign` FOREIGN KEY (`timetableId`) REFERENCES `timetables` (`timetableId`) ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -448,7 +547,7 @@ CREATE TABLE `replacements` (
 
 LOCK TABLES `replacements` WRITE;
 /*!40000 ALTER TABLE `replacements` DISABLE KEYS */;
-INSERT INTO `replacements` VALUES ('R0001','T0001','U0002','2026-12-07','2026-12-11','14:00:00','16:00:00','Public holiday class replacement for BMIT3173 Lecture','approved','2026-12-01 09:55:51','2026-12-01 09:55:51');
+INSERT INTO `replacements` VALUES ('R0001','T0001','U0002',NULL,'2026-12-07','2026-12-11','14:00:00','16:00:00','Public holiday class replacement for BMIT3173 Lecture','approved','2026-12-06 03:45:23','2026-12-06 03:45:23',0);
 /*!40000 ALTER TABLE `replacements` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -508,7 +607,7 @@ CREATE TABLE `subjects` (
 
 LOCK TABLES `subjects` WRITE;
 /*!40000 ALTER TABLE `subjects` DISABLE KEYS */;
-INSERT INTO `subjects` VALUES ('S0001','BMIT3173','Integrative Programming',3,'Core','active','2026-12-01 09:55:51','2026-12-01 09:55:51'),('S0002','BMSE3343','Agile Software Development',3,'Core','active','2026-12-01 09:55:51','2026-12-01 09:55:51'),('S0003','BACS2023','Object-Oriented Programming',3,'Core','active','2026-12-01 09:55:51','2026-12-01 09:55:51'),('S0004','BAIT3003','Data Warehousing and Distributed Database Systems',3,'Elective','active','2026-12-01 09:55:51','2026-12-01 09:55:51'),('S0005','BACS2063','Data Structures and Algorithms',3,'Core','active','2026-12-01 09:55:51','2026-12-01 09:55:51'),('S0006','MPU3193','Philosophy and Current Issues',3,'General','active','2026-12-01 09:55:51','2026-12-01 09:55:51');
+INSERT INTO `subjects` VALUES ('S0001','BMIT3173','Integrative Programming',3,'Core','active','2026-12-06 03:45:23','2026-12-06 03:45:23'),('S0002','BMSE3343','Agile Software Development',3,'Core','active','2026-12-06 03:45:23','2026-12-06 03:45:23'),('S0003','BACS2023','Object-Oriented Programming',3,'Core','active','2026-12-06 03:45:23','2026-12-06 03:45:23'),('S0004','BAIT3003','Data Warehousing and Distributed Database Systems',3,'Elective','active','2026-12-06 03:45:23','2026-12-06 03:45:23'),('S0005','BACS2063','Data Structures and Algorithms',3,'Core','active','2026-12-06 03:45:23','2026-12-06 03:45:23'),('S0006','MPU3193','Philosophy and Current Issues',3,'General','active','2026-12-06 03:45:23','2026-12-06 03:45:23');
 /*!40000 ALTER TABLE `subjects` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -549,7 +648,7 @@ CREATE TABLE `timetables` (
 
 LOCK TABLES `timetables` WRITE;
 /*!40000 ALTER TABLE `timetables` DISABLE KEYS */;
-INSERT INTO `timetables` VALUES ('T0001','CS0001','CG0001','U0002','V0001','Monday','09:00:00','11:00:00','Lecture','2026-12-01 09:55:51','2026-12-01 09:55:51'),('T0002','CS0001','CG0001','U0002','V0002','Wednesday','14:00:00','16:00:00','Practical','2026-12-01 09:55:51','2026-12-01 09:55:51'),('T0003','CS0002','CG0001','U0003','V0003','Tuesday','10:00:00','12:00:00','Tutorial','2026-12-01 09:55:51','2026-12-01 09:55:51'),('T0004','CS0005','CG0003','U0002','V0002','Thursday','09:00:00','11:00:00','Practical','2026-12-01 09:55:51','2026-12-01 09:55:51'),('T0005','CS0007','CG0004','U0004','V0001','Friday','11:00:00','13:00:00','Lecture','2026-12-01 09:55:51','2026-12-01 09:55:51');
+INSERT INTO `timetables` VALUES ('T0001','CS0001','CG0001','U0002','V0001','Monday','09:00:00','11:00:00','Lecture','2026-12-06 03:45:23','2026-12-06 03:45:23'),('T0002','CS0001','CG0001','U0002','V0002','Wednesday','14:00:00','16:00:00','Practical','2026-12-06 03:45:23','2026-12-06 03:45:23'),('T0003','CS0002','CG0001','U0003','V0003','Tuesday','10:00:00','12:00:00','Tutorial','2026-12-06 03:45:23','2026-12-06 03:45:23'),('T0004','CS0005','CG0003','U0002','V0002','Thursday','09:00:00','11:00:00','Practical','2026-12-06 03:45:23','2026-12-06 03:45:23'),('T0005','CS0007','CG0004','U0004','V0001','Friday','11:00:00','13:00:00','Lecture','2026-12-06 03:45:23','2026-12-06 03:45:23');
 /*!40000 ALTER TABLE `timetables` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -586,7 +685,7 @@ CREATE TABLE `users` (
 
 LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
-INSERT INTO `users` VALUES ('U0001','Dr. Lim Wei Ming','admin@tarumt.edu.my',NULL,'$2y$12$K7lcv/n2GVGtDnbIg631/O5uxBe9LK4m7TxZlhokWqRRhziZQyauC','admin','03-41450123','FOCS Academic Office','active',0,NULL,NULL,'2026-12-01 09:55:51','2026-12-01 09:55:51'),('U0002','Ms. Tan Mei Ling','tanml@tarumt.edu.my',NULL,'$2y$12$K7lcv/n2GVGtDnbIg631/O5uxBe9LK4m7TxZlhokWqRRhziZQyauC','lecturer','012-3456781','Department of Software Engineering','active',0,NULL,NULL,'2026-12-01 09:55:51','2026-12-01 09:55:51'),('U0003','Mr. Chong Kah Seng','chongks@tarumt.edu.my',NULL,'$2y$12$K7lcv/n2GVGtDnbIg631/O5uxBe9LK4m7TxZlhokWqRRhziZQyauC','lecturer','012-3456782','Department of Information Systems','active',0,NULL,NULL,'2026-12-01 09:55:51','2026-12-01 09:55:51'),('U0004','Dr. Nurul Aisyah binti Razak','aisyah@tarumt.edu.my',NULL,'$2y$12$K7lcv/n2GVGtDnbIg631/O5uxBe9LK4m7TxZlhokWqRRhziZQyauC','lecturer','012-3456783','Department of Data Science','active',0,NULL,NULL,'2026-12-01 09:55:51','2026-12-01 09:55:51'),('U0005','Ko Soon Lee','kosl@student.tarumt.edu.my',NULL,'$2y$12$K7lcv/n2GVGtDnbIg631/O5uxBe9LK4m7TxZlhokWqRRhziZQyauC','student','011-22334455','FOCS','active',0,NULL,NULL,'2026-12-01 09:55:51','2026-12-01 09:55:51'),('U0006','Edison Wong Ka Wang','edisonwkw@student.tarumt.edu.my',NULL,'$2y$12$K7lcv/n2GVGtDnbIg631/O5uxBe9LK4m7TxZlhokWqRRhziZQyauC','student','011-22334456','FOCS','active',0,NULL,NULL,'2026-12-01 09:55:51','2026-12-01 09:55:51'),('U0007','Choi Kah Wai','choikw@student.tarumt.edu.my',NULL,'$2y$12$K7lcv/n2GVGtDnbIg631/O5uxBe9LK4m7TxZlhokWqRRhziZQyauC','student','011-22334457','FOCS','active',0,NULL,NULL,'2026-12-01 09:55:51','2026-12-01 09:55:51'),('U0008','Gan Jue Yu','ganjy@student.tarumt.edu.my',NULL,'$2y$12$K7lcv/n2GVGtDnbIg631/O5uxBe9LK4m7TxZlhokWqRRhziZQyauC','student','011-22334458','FOCS','active',0,NULL,NULL,'2026-12-01 09:55:51','2026-12-01 09:55:51'),('U0009','Lee Mee Liang','leeml@student.tarumt.edu.my',NULL,'$2y$12$K7lcv/n2GVGtDnbIg631/O5uxBe9LK4m7TxZlhokWqRRhziZQyauC','student','011-22334459','FOCS','active',0,NULL,NULL,'2026-12-01 09:55:51','2026-12-01 09:55:51');
+INSERT INTO `users` VALUES ('U0001','Ali','admin@tarumt.edu.my',NULL,'$2y$12$4LbJYOGayQzssdqt/Va7geOr1h/ZZPITlw4ivsPwV9o9Mnjg8pS8q','admin','03-41450123','FOCS Academic Office','active',0,NULL,NULL,'2026-12-06 03:45:23','2026-12-06 03:45:23'),('U0002','TanMeiMei','tanml@tarumt.edu.my',NULL,'$2y$12$4LbJYOGayQzssdqt/Va7geOr1h/ZZPITlw4ivsPwV9o9Mnjg8pS8q','lecturer','012-3456781','Department of Software Engineering','active',0,NULL,NULL,'2026-12-06 03:45:23','2026-12-06 03:45:23'),('U0003','Mr. Chong Kah Seng','chongks@tarumt.edu.my',NULL,'$2y$12$4LbJYOGayQzssdqt/Va7geOr1h/ZZPITlw4ivsPwV9o9Mnjg8pS8q','lecturer','012-3456782','Department of Information Systems','active',0,NULL,NULL,'2026-12-06 03:45:23','2026-12-06 03:45:23'),('U0004','Dr. Nurul Aisyah binti Razak','aisyah@tarumt.edu.my',NULL,'$2y$12$4LbJYOGayQzssdqt/Va7geOr1h/ZZPITlw4ivsPwV9o9Mnjg8pS8q','lecturer','012-3456783','Department of Data Science','active',0,NULL,NULL,'2026-12-06 03:45:23','2026-12-06 03:45:23'),('U0005','Ko Soon Lee','kosl@student.tarumt.edu.my',NULL,'$2y$12$4LbJYOGayQzssdqt/Va7geOr1h/ZZPITlw4ivsPwV9o9Mnjg8pS8q','student','011-22334455','FOCS','active',0,NULL,NULL,'2026-12-06 03:45:23','2026-12-06 03:45:23'),('U0006','Edison Wong Ka Wang','edisonwkw@student.tarumt.edu.my',NULL,'$2y$12$4LbJYOGayQzssdqt/Va7geOr1h/ZZPITlw4ivsPwV9o9Mnjg8pS8q','student','011-22334456','FOCS','active',0,NULL,NULL,'2026-12-06 03:45:23','2026-12-06 03:45:23'),('U0007','Choi Kah Wai','choikw@student.tarumt.edu.my',NULL,'$2y$12$4LbJYOGayQzssdqt/Va7geOr1h/ZZPITlw4ivsPwV9o9Mnjg8pS8q','student','011-22334457','FOCS','active',0,NULL,NULL,'2026-12-06 03:45:23','2026-12-06 03:45:23'),('U0008','Gan Jue Yu','ganjy@student.tarumt.edu.my',NULL,'$2y$12$4LbJYOGayQzssdqt/Va7geOr1h/ZZPITlw4ivsPwV9o9Mnjg8pS8q','student','011-22334458','FOCS','active',0,NULL,NULL,'2026-12-06 03:45:23','2026-12-06 03:45:23'),('U0009','Lee Mee Liang','leeml@student.tarumt.edu.my',NULL,'$2y$12$4LbJYOGayQzssdqt/Va7geOr1h/ZZPITlw4ivsPwV9o9Mnjg8pS8q','student','011-22334459','FOCS','active',0,NULL,NULL,'2026-12-06 03:45:23','2026-12-06 03:45:23');
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -622,7 +721,7 @@ CREATE TABLE `venue_allocations` (
 
 LOCK TABLES `venue_allocations` WRITE;
 /*!40000 ALTER TABLE `venue_allocations` DISABLE KEYS */;
-INSERT INTO `venue_allocations` VALUES ('VA0001','R0001','V0002','2026-12-11','14:00:00','16:00:00','[\"ProjectorAddon\",\"LabSoftwareAddon\"]','locked','2026-12-01 09:55:51','2026-12-01 09:55:51');
+INSERT INTO `venue_allocations` VALUES ('VA0001','R0001','V0002','2026-12-11','14:00:00','16:00:00','[\"ProjectorAddon\",\"LabSoftwareAddon\"]','locked','2026-12-06 03:45:23','2026-12-06 03:45:23');
 /*!40000 ALTER TABLE `venue_allocations` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -655,7 +754,7 @@ CREATE TABLE `venues` (
 
 LOCK TABLES `venues` WRITE;
 /*!40000 ALTER TABLE `venues` DISABLE KEYS */;
-INSERT INTO `venues` VALUES ('V0001','DKABA','Dewan Kuliah A (Block A)','Lecture Hall','Block A',150,'Dual Projector, PA System, Air Conditioning, Recording Camera','available','2026-12-01 09:55:51','2026-12-01 09:55:51'),('V0002','B201','FOCS Software Engineering Lab 1','Computer Lab','Block B',40,'40 Workstations, Projector, XAMPP/Laravel Stack, Whiteboard','available','2026-12-01 09:55:51','2026-12-01 09:55:51'),('V0003','B205','FOCS Tutorial Room 205','Tutorial Room','Block B',35,'Projector, Whiteboard, Air Conditioning','available','2026-12-01 09:55:51','2026-12-01 09:55:51'),('V0004','M102','Block M Computer Lab 2','Computer Lab','Block M',35,'35 Workstations, Dual Monitors, Projector','maintenance','2026-12-01 09:55:51','2026-12-01 09:55:51');
+INSERT INTO `venues` VALUES ('V0001','DKABA','Dewan Kuliah A (Block A)','Lecture Hall','Block A',150,'Dual Projector, PA System, Air Conditioning, Recording Camera','available','2026-12-06 03:45:23','2026-12-06 03:45:23'),('V0002','B201','FOCS Software Engineering Lab 1','Computer Lab','Block B',40,'40 Workstations, Projector, XAMPP/Laravel Stack, Whiteboard','available','2026-12-06 03:45:23','2026-12-06 03:45:23'),('V0003','B205','FOCS Tutorial Room 205','Tutorial Room','Block B',35,'Projector, Whiteboard, Air Conditioning','available','2026-12-06 03:45:23','2026-12-06 03:45:23'),('V0004','M102','Block M Computer Lab 2','Computer Lab','Block M',35,'35 Workstations, Dual Monitors, Projector','maintenance','2026-12-06 03:45:23','2026-12-06 03:45:23');
 /*!40000 ALTER TABLE `venues` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -672,4 +771,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-02  1:55:58
+-- Dump completed on 2026-12-06 19:45:23

@@ -17,6 +17,8 @@ use App\Http\Controllers\VenueModule\VenueController;
 use App\Models\Course;
 use App\Models\CourseEnrollment;
 use App\Models\CourseSubject;
+use App\Models\Replacement;
+use App\Models\ReplacementAppeal;
 use App\Models\Subject;
 use App\Models\Timetable;
 use Illuminate\Support\Facades\Auth;
@@ -62,6 +64,16 @@ Route::prefix('admin')
                 ->orderByDesc('total')
                 ->get();
 
+            $recentReplacements = Replacement::with(['timetable.courseSubject.subject', 'requester'])
+                ->latest('created_at')
+                ->limit(3)
+                ->get();
+
+            $recentAppeals = ReplacementAppeal::with(['student', 'replacement'])
+                ->latest('created_at')
+                ->limit(2)
+                ->get();
+
             return view('admin.dashboard', [
                 'stats' => [
                     'courses' => Course::count(),
@@ -72,6 +84,8 @@ Route::prefix('admin')
                     'timetables' => Timetable::count(),
                 ],
                 'facultyBreakdown' => $facultyBreakdown,
+                'recentReplacements' => $recentReplacements,
+                'recentAppeals' => $recentAppeals,
             ]);
         })->name('dashboard');
 
