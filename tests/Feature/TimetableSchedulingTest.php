@@ -64,6 +64,36 @@ class TimetableSchedulingTest extends TestCase
             ->assertOk()->assertSee('Assign Timetable Slot')->assertSee('Recurring Weekly Class');
     }
 
+    public function test_admin_can_delete_an_unused_group_and_keep_its_enrollments(): void
+    {
+        $this->actingAs($this->admin)->delete('/admin/timetables/class-groups/CG0001')
+            ->assertRedirect(route('admin.timetables.index'));
+
+        $this->assertDatabaseMissing('class_groups', ['classGroupId' => 'CG0001']);
+        $this->assertDatabaseHas('course_enrollments', ['enrollmentId' => 'CE0001', 'classGroupId' => null]);
+    }
+
+    public function test_group_with_scheduled_classes_cannot_be_deleted(): void
+    {
+        $this->slot('T0001', 'CG0001', 'U0002', 'V0001', 'Monday', '09:00:00', '10:00:00');
+
+        $this->actingAs($this->admin)->from('/admin/timetables/class-groups/CG0001/edit')
+            ->delete('/admin/timetables/class-groups/CG0001')->assertRedirect('/admin/timetables/class-groups/CG0001/edit')
+            ->assertSessionHasErrors('classGroupId');
+
+        $this->assertDatabaseHas('class_groups', ['classGroupId' => 'CG0001']);
+    }
+
+    public function test_admin_can_delete_a_timetable_slot_without_replacement_requests(): void
+    {
+        $this->slot('T0001', 'CG0001', 'U0002', 'V0001', 'Monday', '09:00:00', '10:00:00');
+
+        $this->actingAs($this->admin)->delete('/admin/timetables/T0001')
+            ->assertRedirect(route('admin.timetables.index'));
+
+        $this->assertDatabaseMissing('timetables', ['timetableId' => 'T0001']);
+    }
+
     public function test_same_group_lecturer_and_venue_clashes_are_rejected(): void
     {
         $this->slot('T0001', 'CG0001', 'U0003', 'V0002', 'Monday', '09:00:00', '10:00:00');
@@ -98,6 +128,7 @@ class TimetableSchedulingTest extends TestCase
     public function test_student_and_lecturer_views_show_only_their_own_schedule(): void
     {
         $this->slot('T0001', 'CG0001', 'U0002', 'V0001', 'Monday', '09:00:00', '10:30:00');
+        $this->slot('T0002', 'CG0002', 'U0003', 'V0002', 'Tuesday', '11:00:00', '12:00:00');
 
         $lecturer = User::findOrFail('U0002');
         $this->actingAs($lecturer)->get('/lecturer/timetable')->assertOk()
@@ -105,7 +136,11 @@ class TimetableSchedulingTest extends TestCase
 
         $student = User::findOrFail('U0005');
         $this->actingAs($student)->get('/student/timetable')->assertOk()
-            ->assertSee('RSD3S2G1')->assertSee('Monday')->assertSee('09:00');
+            ->assertSee('RSD3S2G1')->assertSee('RIS3S2G1')->assertSee('Monday')->assertSee('09:00')
+            ->assertSee('Tuesday')->assertSee('11:00')->assertSee('weekly-timetable');
+
+        $this->actingAs($student)->get('/student/timetable?courseId=C0002')->assertOk()
+            ->assertSee('RIS3S2G1')->assertSee('BMSE3343')->assertDontSee('RSD3S2G1')->assertDontSee('BMIT3173');
     }
 
     private function createRecords(): void

@@ -131,10 +131,12 @@ Route::prefix('admin')
             Route::post('/', 'store')->name('store');
             Route::get('/{timetableId}/edit', 'edit')->name('edit');
             Route::put('/{timetableId}', 'update')->name('update');
+            Route::delete('/{timetableId}', 'destroy')->name('destroy');
             Route::get('/class-groups/create', 'createGroup')->name('groups.create');
             Route::post('/class-groups', 'storeGroup')->name('groups.store');
             Route::get('/class-groups/{classGroupId}/edit', 'editGroup')->name('groups.edit');
             Route::put('/class-groups/{classGroupId}', 'updateGroup')->name('groups.update');
+            Route::delete('/class-groups/{classGroupId}', 'destroyGroup')->name('groups.destroy');
         });
 
         // Module 4: Campus venues
