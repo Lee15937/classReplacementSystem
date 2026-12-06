@@ -115,6 +115,12 @@ Route::prefix('admin')
 
         // Module 4: Campus venues
         Route::get('/venues', [VenueController::class, 'index'])->name('venues.index');
+        Route::get('/venues/create', [VenueController::class, 'create'])->name('venues.create');
+        Route::post('/venues', [VenueController::class, 'store'])->name('venues.store');
+        Route::get('/venues/{venueId}/edit', [VenueController::class, 'edit'])->name('venues.edit');
+        Route::put('/venues/{venueId}', [VenueController::class, 'update'])->name('venues.update');
+        
+        Route::get('/venues/availability', [VenueController::class, 'availabilityMatrix'])->name('venues.availability');
 
         // Module 5: Replacement requests and student appeals
         Route::get('/appeals', [ReplacementAppealController::class, 'index'])->name('appeals.index');
