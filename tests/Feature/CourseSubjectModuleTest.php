@@ -12,11 +12,22 @@ use App\Models\CourseSubject;
 use App\Models\Subject;
 use App\Models\User;
 use App\Support\InternalApiToken;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class CourseSubjectModuleTest extends TestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // These API endpoints disconnect their database connection after each request.
+        // A file-backed test database preserves state when the connection is reopened.
+        Artisan::call('migrate:fresh', ['--force' => true]);
+        Artisan::call('db:seed', ['--force' => true]);
+    }
+
     public function test_unauthenticated_api_request_is_rejected_with_ifa_401(): void
     {
         $response = $this->getJson('/api/courses?requestID=TEST-401-REQ');

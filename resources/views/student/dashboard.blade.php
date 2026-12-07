@@ -1,23 +1,41 @@
 {{--
-  Student Portal Dashboard — TAR UMT CRMS (with Course & ClassGroup Enrollments)
+  Student Dashboard — Ant Design 5.x ProLayout (with Course & ClassGroup Enrollments)
   @author Edison Wong Ka Wang (25WMR09826) - User Identity & Course Enrollment Module
-  @coauthor Ko Soon Lee (25WMR12907) - TAR UMT Portal UI Design System
+  @coauthor Ko Soon Lee (25WMR12907) - Ant Design 5.x UI System
 --}}
 @extends('layouts.app')
 
 @section('title', 'Student Dashboard')
 @section('header', 'Student Academic Portal')
 @section('breadcrumb')
-    <span>Student Dashboard</span>
+    <span>Dashboard</span>
+@endsection
+@section('header_actions')
+    <a href="{{ route('student.appeals.index') }}" class="btn btn-primary">My Replacement Appeals</a>
 @endsection
 
 @section('content')
-<div class="hero-banner">
-    <div>
-        <div class="hero-eyebrow">TAR UMT Student · {{ $user->userId }}</div>
-        <div class="hero-title">Welcome, {{ $user->name }}</div>
-        <p class="hero-desc">Email: {{ $user->email }} &nbsp;|&nbsp; View your enrolled academic programmes, assigned ClassGroups, and upcoming replacement notices.</p>
+<div class="card">
+    <div class="card-header">
+        <div class="card-title">Student Profile Summary</div>
+        <span class="badge badge-active">Enrolled</span>
     </div>
+    <table class="ant-descriptions">
+        <tbody>
+            <tr>
+                <th>Student Name</th>
+                <td><strong>{{ $user->name }}</strong></td>
+                <th>Student ID</th>
+                <td><span class="badge badge-navy">{{ $user->userId }}</span></td>
+            </tr>
+            <tr>
+                <th>University Email</th>
+                <td>{{ $user->email }}</td>
+                <th>Faculty</th>
+                <td>{{ $user->department ?? 'FOCS' }}</td>
+            </tr>
+        </tbody>
+    </table>
 </div>
 
 <div class="card">
@@ -52,14 +70,14 @@
                             @if($enr->classGroup)
                                 <span class="badge badge-core">{{ $enr->classGroup->groupCode }}</span>
                             @else
-                                <span style="color:#94A3B8;">Unassigned</span>
+                                <span style="color:var(--text-muted);">Unassigned</span>
                             @endif
                         </td>
                         <td>Year {{ $enr->year }}, Sem {{ $enr->semester }}</td>
                         <td><span class="badge badge-active">{{ ucfirst($enr->status) }}</span></td>
                     </tr>
                 @empty
-                    <tr><td colspan="5" style="text-align:center;color:#64748B;padding:24px;">No course enrollments found.</td></tr>
+                    <tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:24px;">No course enrollments found.</td></tr>
                 @endforelse
             </tbody>
         </table>

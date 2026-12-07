@@ -17,6 +17,8 @@ use App\Http\Controllers\VenueModule\VenueController;
 use App\Models\Course;
 use App\Models\CourseEnrollment;
 use App\Models\CourseSubject;
+use App\Models\Replacement;
+use App\Models\ReplacementAppeal;
 use App\Models\Subject;
 use App\Models\Timetable;
 use Illuminate\Support\Facades\Auth;
@@ -62,6 +64,16 @@ Route::prefix('admin')
                 ->orderByDesc('total')
                 ->get();
 
+            $recentReplacements = Replacement::with(['timetable.courseSubject.subject', 'requester'])
+                ->latest('created_at')
+                ->limit(3)
+                ->get();
+
+            $recentAppeals = ReplacementAppeal::with(['student', 'replacement'])
+                ->latest('created_at')
+                ->limit(2)
+                ->get();
+
             return view('admin.dashboard', [
                 'stats' => [
                     'courses' => Course::count(),
@@ -72,6 +84,8 @@ Route::prefix('admin')
                     'timetables' => Timetable::count(),
                 ],
                 'facultyBreakdown' => $facultyBreakdown,
+                'recentReplacements' => $recentReplacements,
+                'recentAppeals' => $recentAppeals,
             ]);
         })->name('dashboard');
 
@@ -111,7 +125,17 @@ Route::prefix('admin')
         Route::get('/users', [UserController::class, 'index'])->name('users.index');
 
         // Module 3: Choi Kah Wai (25WMR09822)
-        Route::get('/timetables', [TimetableController::class, 'index'])->name('timetables.index');
+        Route::prefix('timetables')->name('timetables.')->controller(TimetableController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/create', 'create')->name('create');
+            Route::post('/', 'store')->name('store');
+            Route::get('/{timetableId}/edit', 'edit')->name('edit');
+            Route::put('/{timetableId}', 'update')->name('update');
+            Route::get('/class-groups/create', 'createGroup')->name('groups.create');
+            Route::post('/class-groups', 'storeGroup')->name('groups.store');
+            Route::get('/class-groups/{classGroupId}/edit', 'editGroup')->name('groups.edit');
+            Route::put('/class-groups/{classGroupId}', 'updateGroup')->name('groups.update');
+        });
 
         // Module 4: Campus venues
         Route::get('/venues', [VenueController::class, 'index'])->name('venues.index');
@@ -141,6 +165,7 @@ Route::prefix('lecturer')
     ->middleware(['auth', 'role:lecturer'])
     ->group(function () {
         Route::get('/dashboard', [UserController::class, 'lecturerDashboard'])->name('dashboard');
+        Route::get('/timetable', [TimetableController::class, 'lecturerTimetable'])->name('timetable');
         Route::get('/replacements/create', [ReplacementAppealController::class, 'createReplacement'])->name('replacements.create');
         Route::post('/replacements', [ReplacementAppealController::class, 'storeReplacement'])->name('replacements.store');
     });
@@ -150,6 +175,7 @@ Route::prefix('student')
     ->middleware(['auth', 'role:student'])
     ->group(function () {
         Route::get('/dashboard', [UserController::class, 'studentDashboard'])->name('dashboard');
+        Route::get('/timetable', [TimetableController::class, 'studentTimetable'])->name('timetable');
         Route::get('/appeals', [ReplacementAppealController::class, 'myAppeals'])->name('appeals.index');
         Route::get('/replacements/{replacementId}/appeal', [ReplacementAppealController::class, 'createAppeal'])->name('appeals.create');
         Route::post('/replacements/{replacementId}/appeal', [ReplacementAppealController::class, 'storeAppeal'])->name('appeals.store');
