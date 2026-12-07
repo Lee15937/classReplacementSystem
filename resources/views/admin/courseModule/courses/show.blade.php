@@ -1,13 +1,17 @@
 {{--
-  Course Management — Detail View (Curriculum + Live Module 1 Enrolled Students & ClassGroups)
+  Course Management — Ant Design Detail View (Descriptions + Curriculum & M1 Enrollments)
   @author Ko Soon Lee (25WMR12907) - Course & Subject Module
 --}}
 @extends('layouts.app')
 
 @section('title', $course->courseCode . ' — Programme Details')
-@section('header', $course->courseCode . ' · ' . $course->courseName)
+@section('header', $course->courseCode . ' — ' . $course->courseName)
 @section('breadcrumb')
     <a href="{{ route('admin.courses.index') }}">Courses</a> <span>/</span> <span>{{ $course->courseId }}</span>
+@endsection
+@section('header_actions')
+    <a href="{{ route('admin.courses.edit', $course->courseId) }}" class="btn btn-primary">Edit Course</a>
+    <a href="{{ route('admin.courses.index') }}" class="btn btn-secondary">Back to Courses</a>
 @endsection
 
 @section('content')
@@ -25,58 +29,38 @@
     </div>
 </div>
 
-<div class="hero-banner">
-    <div>
-        <div class="hero-eyebrow">{{ $course->faculty }} · {{ $course->courseId }} · {{ ucfirst($course->status) }}</div>
-        <div class="hero-title">{{ $course->courseCode }} — {{ $course->courseName }}</div>
-        <p class="hero-desc">Curriculum overview combining local Course-Subject mappings with live enrolled students &amp; ClassGroup rosters from Module 1.</p>
-    </div>
-    <div class="hero-actions">
-        <a href="{{ route('admin.courses.edit', $course->courseId) }}" class="btn btn-crimson">Edit Course</a>
-        <a href="{{ route('admin.courses.index') }}" class="btn btn-ghost">← All Courses</a>
-    </div>
-</div>
-
-<div class="stats-grid">
-    <div class="stat-card">
-        <div>
-            <div class="stat-label">Mapped Subjects</div>
-            <div class="stat-value">{{ $course->courseSubjects->count() }}</div>
-            <div class="stat-meta">Curriculum offerings</div>
-        </div>
-        <div class="stat-icon icon-navy">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-        </div>
+<!-- Ant Design Bordered Descriptions -->
+<div class="card">
+    <div class="card-header">
+        <div class="card-title">Programme Metadata</div>
+        <span class="badge {{ $course->status === 'active' ? 'badge-active' : 'badge-inactive' }}">{{ ucfirst($course->status) }}</span>
     </div>
 
-    <div class="stat-card">
-        <div>
-            <div class="stat-label">Class Groups</div>
-            <div class="stat-value">{{ $course->classGroups->count() }}</div>
-            <div class="stat-meta">Registered tutorial/practical groups</div>
-        </div>
-        <div class="stat-icon icon-amber">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-        </div>
-    </div>
-
-    <div class="stat-card">
-        <div>
-            <div class="stat-label">Enrolled Students (M1 API)</div>
-            <div class="stat-value">{{ $enrollmentApi['available'] ? count($enrollments) : 'N/A' }}</div>
-            <div class="stat-meta">Live count from Port 8001</div>
-        </div>
-        <div class="stat-icon icon-emerald">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
-        </div>
-    </div>
+    <table class="ant-descriptions">
+        <tbody>
+            <tr>
+                <th>Course ID</th>
+                <td><span class="badge badge-navy">{{ $course->courseId }}</span></td>
+                <th>Course Code</th>
+                <td><span class="badge badge-info">{{ $course->courseCode }}</span></td>
+                <th>Faculty</th>
+                <td><strong>{{ $course->faculty }}</strong></td>
+            </tr>
+            <tr>
+                <th>Programme Name</th>
+                <td colspan="3">{{ $course->courseName }}</td>
+                <th>Mapped Subjects</th>
+                <td>{{ $course->courseSubjects->count() }} subjects · {{ $course->classGroups->count() }} class groups</td>
+            </tr>
+        </tbody>
+    </table>
 </div>
 
 <div class="card">
     <div class="card-header">
         <div>
-            <div class="card-title">Curriculum Subjects Mapped to {{ $course->courseCode }}</div>
-            <div class="card-subtitle">Click Timetable Slots on any mapping to inspect live Module 3 sessions</div>
+            <div class="card-title">Mapped Curriculum Subjects</div>
+            <div class="card-subtitle">Click Timetable Slots on any mapping to inspect live Module 3 schedule sessions</div>
         </div>
         <a href="{{ route('admin.courseSubjects.create') }}" class="btn btn-primary btn-sm">+ Map Subject</a>
     </div>
@@ -86,7 +70,7 @@
                 <tr>
                     <th>Mapping ID</th>
                     <th>Subject</th>
-                    <th>Credits</th>
+                    <th>Credit Hours</th>
                     <th>Category</th>
                     <th>Action</th>
                 </tr>
@@ -109,7 +93,7 @@
                             </div>
                             <div class="cell-sub">{{ $cs->subject?->subjectId }}</div>
                         </td>
-                        <td><strong>{{ $cs->subject?->creditHours }}</strong> hrs</td>
+                        <td>{{ $cs->subject?->creditHours }} credits</td>
                         <td><span class="badge {{ $catClass }}">{{ $cs->subject?->category }}</span></td>
                         <td>
                             <a href="{{ route('admin.courseSubjects.show', $cs->courseSubjectId) }}" class="btn btn-secondary btn-sm">Timetable Slots</a>
@@ -117,7 +101,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="5" style="text-align:center;color:#64748B;padding:24px;">No subjects mapped to this course yet.</td>
+                        <td colspan="5" style="text-align:center;color:var(--text-muted);padding:24px;">No subjects mapped to this course yet.</td>
                     </tr>
                 @endforelse
             </tbody>
@@ -128,9 +112,10 @@
 <div class="card">
     <div class="card-header">
         <div>
-            <div class="card-title">Enrolled Students &amp; Assigned Class Groups</div>
-            <div class="card-subtitle">Fetched dynamically from Module 1 REST API (resolves ClassGroup clash tracking)</div>
+            <div class="card-title">Enrolled Students &amp; Assigned Class Groups (Module 1 API)</div>
+            <div class="card-subtitle">Live student roster and ClassGroup assignments supporting student clash verification</div>
         </div>
+        <span class="badge badge-info">{{ $enrollmentApi['available'] ? count($enrollments) : 'N/A' }} Enrolled</span>
     </div>
 
     @if(!$enrollmentApi['available'])
@@ -145,7 +130,7 @@
                         <th>Enrollment ID</th>
                         <th>Student</th>
                         <th>Assigned Class Group</th>
-                        <th>Year / Sem</th>
+                        <th>Year / Semester</th>
                         <th>Status</th>
                     </tr>
                 </thead>
@@ -161,7 +146,7 @@
                                 @if(!empty($enr['classGroup']['groupCode']))
                                     <span class="badge badge-core">{{ $enr['classGroup']['groupCode'] }} ({{ $enr['classGroup']['classGroupId'] }})</span>
                                 @else
-                                    <span style="color:#94A3B8;">Unassigned</span>
+                                    <span style="color:var(--text-muted);">Unassigned</span>
                                 @endif
                             </td>
                             <td>Year {{ $enr['year'] ?? '-' }}, Sem {{ $enr['semester'] ?? '-' }}</td>
@@ -169,7 +154,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" style="text-align:center;color:#64748B;padding:24px;">No students currently enrolled in this course.</td>
+                            <td colspan="5" style="text-align:center;color:var(--text-muted);padding:24px;">No students currently enrolled in this course.</td>
                         </tr>
                     @endforelse
                 </tbody>
