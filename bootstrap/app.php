@@ -19,6 +19,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        // @author Edison Wong Ka Wang (25WMR09826) - Session access protection
+        $middleware->web(append: [\App\Http\Middleware\EnsureActiveAccount::class, \Illuminate\Session\Middleware\AuthenticateSession::class]);
         $middleware->alias([
             'api.auth' => ApiAuth::class,
             'role' => RoleMiddleware::class,

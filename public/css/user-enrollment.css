@@ -1,0 +1,10 @@
+/* @author Edison Wong Ka Wang (25WMR09826) - User & Enrollment Module */
+.enrollment-combobox { position: relative; }
+.enrollment-combobox input { padding-right: 34px; text-overflow: ellipsis; }
+.enrollment-combobox-arrow { position: absolute; right: 12px; top: 8px; color: #64748b; pointer-events: none; }
+.enrollment-combobox-menu { position: absolute; top: calc(100% + 5px); left: 0; right: 0; z-index: 50; max-height: 260px; overflow-y: auto; background: #fff; border: 1px solid #cbd5e1; border-radius: 9px; box-shadow: 0 8px 24px rgba(15, 23, 42, .12); padding: 5px; }
+.enrollment-combobox-menu[hidden] { display: none; }
+.enrollment-combobox-option { padding: 10px 12px; border-radius: 5px; cursor: pointer; color: #153257; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.enrollment-combobox-option:hover, .enrollment-combobox-option.is-highlighted { background: #eef4fc; }
+.enrollment-combobox-option[aria-selected="true"] { font-weight: 600; }
+.enrollment-combobox-empty { padding: 12px; color: #64748b; font-size: 13px; }

@@ -98,6 +98,8 @@
                 </button>
             </form>
 
+            <p style="margin-top:16px;text-align:right;"><a href="{{ route('password.request') }}">Forgot password?</a></p>
+
             <div class="demo-box">
                 <div class="demo-box-title">Quick Demo Role Fill (Password: Password@123)</div>
                 <div class="demo-pills">

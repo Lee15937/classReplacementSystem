@@ -12,7 +12,11 @@ use App\Http\Controllers\CourseModule\SubjectController;
 use App\Http\Controllers\ReplacementModule\ReplacementAppealController;
 use App\Http\Controllers\TimetableModule\TimetableController;
 use App\Http\Controllers\UserModule\LoginController;
+use App\Http\Controllers\UserModule\PasswordResetController;
 use App\Http\Controllers\UserModule\UserController;
+use App\Http\Controllers\UserModule\StudentProfileController;
+use App\Http\Controllers\UserModule\EnrollmentController;
+use App\Http\Controllers\UserModule\UserAnalyticsController;
 use App\Http\Controllers\VenueModule\VenueController;
 use App\Models\Course;
 use App\Models\CourseEnrollment;
@@ -39,6 +43,12 @@ Route::get('/', function () {
 });
 
 Route::middleware('guest')->group(function () {
+    // @author Edison Wong Ka Wang (25WMR09826) - Password recovery
+    Route::get('/forgot-password', [PasswordResetController::class, 'requestForm'])->name('password.request');
+    Route::post('/forgot-password', [PasswordResetController::class, 'sendLink'])->middleware('throttle:5,1')->name('password.email');
+    Route::get('/reset-password/{token}', [PasswordResetController::class, 'resetForm'])->name('password.reset');
+    Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:5,1')->name('password.update');
+
     Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:10,1')->name('login.submit');
 });
@@ -109,6 +119,16 @@ Route::prefix('admin')
          * ----------------------------------------------------------------- */
         // Module 1: Edison Wong Ka Wang (25WMR09826)
         Route::get('/users', [UserController::class, 'index'])->name('users.index');
+        // @author Edison Wong Ka Wang (25WMR09826) - User creation
+        Route::get('/users/create', [UserController::class, 'create'])->name('users.create');
+        Route::get('/users/analytics', [UserAnalyticsController::class, 'index'])->name('users.analytics');
+        Route::post('/users', [UserController::class, 'store'])->name('users.store');
+        Route::get('/users/{id}/edit', [UserController::class, 'edit'])->name('users.edit');
+        Route::put('/users/{id}', [UserController::class, 'update'])->name('users.update');
+        Route::get('/users/{id}/enrollments', [EnrollmentController::class, 'index'])->name('users.enrollments.index');
+        Route::get('/users/{id}/enrollments/{enrollmentId}/edit', [EnrollmentController::class, 'index'])->name('users.enrollments.edit');
+        Route::post('/users/{id}/enrollments', [EnrollmentController::class, 'store'])->name('users.enrollments.store');
+        Route::put('/users/{id}/enrollments/{enrollmentId}', [EnrollmentController::class, 'update'])->name('users.enrollments.update');
 
         // Module 3: Choi Kah Wai (25WMR09822)
         Route::get('/timetables', [TimetableController::class, 'index'])->name('timetables.index');
@@ -143,6 +163,10 @@ Route::prefix('student')
     ->middleware(['auth', 'role:student'])
     ->group(function () {
         Route::get('/dashboard', [UserController::class, 'studentDashboard'])->name('dashboard');
+        Route::get('/profile/edit', [StudentProfileController::class, 'edit'])->name('profile.edit');
+        Route::get('/password', [StudentProfileController::class, 'passwordForm'])->name('password.edit');
+        Route::put('/password', [StudentProfileController::class, 'changePassword'])->middleware('throttle:5,1')->name('password.change');
+        Route::put('/profile', [StudentProfileController::class, 'update'])->middleware('throttle:10,1')->name('profile.update');
         Route::get('/appeals', [ReplacementAppealController::class, 'myAppeals'])->name('appeals.index');
         Route::get('/replacements/{replacementId}/appeal', [ReplacementAppealController::class, 'createAppeal'])->name('appeals.create');
         Route::post('/replacements/{replacementId}/appeal', [ReplacementAppealController::class, 'storeAppeal'])->name('appeals.store');

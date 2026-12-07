@@ -31,12 +31,19 @@ class LoginController extends Controller
 
     public function login(Request $request): RedirectResponse
     {
+        if (is_string($request->input('email'))) {
+            $request->merge(['email' => strtolower(trim($request->input('email')))]);
+        }
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
         ]);
 
         $user = User::where('email', $credentials['email'])->first();
+
+        if ($user && $user->locked_until && now()->greaterThanOrEqualTo($user->locked_until)) {
+            $user->update(['failed_login_attempts' => 0, 'locked_until' => null]);
+        }
 
         if ($user && $user->locked_until && now()->lessThan($user->locked_until)) {
             return back()
