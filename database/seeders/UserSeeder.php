@@ -22,7 +22,7 @@ class UserSeeder extends Seeder
         DB::table('users')->insert([
             [
                 'userId' => 'U0001',
-                'name' => 'Dr. Lim Wei Ming',
+                'name' => 'Ali',
                 'email' => 'admin@tarumt.edu.my',
                 'password' => $password,
                 'role' => 'admin',
@@ -34,7 +34,7 @@ class UserSeeder extends Seeder
             ],
             [
                 'userId' => 'U0002',
-                'name' => 'Ms. Tan Mei Ling',
+                'name' => 'TanMeiMei',
                 'email' => 'tanml@tarumt.edu.my',
                 'password' => $password,
                 'role' => 'lecturer',

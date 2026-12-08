@@ -1,119 +1,99 @@
 {{--
-  TAR UMT Institutional Portal — Split-Screen Login View
+  Centered Ant Design Pro LoginForm (Google Stitch Screen 1.1 — No Hero Panel)
   @author Edison Wong Ka Wang (25WMR09826) - User Identity & Course Enrollment Module
-  @coauthor Ko Soon Lee (25WMR12907) - TAR UMT Portal UI Design System
+  @coauthor Ko Soon Lee (25WMR12907) - Ant Design 5.x Portal UI Conversion
 --}}
 @extends('layouts.app')
 
 @section('title', 'Sign In')
 
 @section('content')
-<div class="login-shell">
-    <section class="login-brand-panel">
-        <div style="display:flex;align-items:center;gap:14px;position:relative;z-index:1;">
-            <div class="brand-crest" style="width:48px;height:48px;">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<main class="ant-login-page">
+    <div class="ant-login-card">
+        <div class="ant-login-brand">
+            <div class="ant-login-logo" aria-hidden="true">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
                     <path d="M6 12v5c3 3 9 3 12 0v-5"/>
                 </svg>
             </div>
-            <div>
-                <div style="font-size:1.1rem;font-weight:800;letter-spacing:0.4px;">TAR UMT</div>
-                <div style="font-size:0.78rem;color:#CBD5E1;">Tunku Abdul Rahman University of Management and Technology</div>
-            </div>
+            <h1>TAR UMT CRMS</h1>
+            <p>Class Replacement Management System</p>
         </div>
 
-        <div class="login-hero-content">
-            <div class="hero-eyebrow">Academic Operations · Kuala Lumpur Main Campus</div>
-            <h2>Class Replacement Management System</h2>
-            <p>
-                A unified university platform streamlining curriculum mapping, clash-free timetable coordination,
-                campus venue allocation, and class replacement appeals across TAR UMT faculties.
-            </p>
+        @if(session('error'))
+            <div class="alert alert-danger" style="padding:8px 12px;font-size:13px;">{{ session('error') }}</div>
+        @endif
+        @if(session('success'))
+            <div class="alert alert-success" style="padding:8px 12px;font-size:13px;">{{ session('success') }}</div>
+        @endif
 
-            <div class="feature-list">
-                <div class="feature-item">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FACC15" stroke-width="2" style="flex-shrink:0;margin-top:2px;"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-                    <div>
-                        <strong>Centralized Curriculum &amp; Subject Governance</strong>
-                        <span>Manage academic programmes, credit hours, and Course-Subject mappings with real-time enrollment &amp; schedule insights.</span>
-                    </div>
-                </div>
-                <div class="feature-item">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6EE7B7" stroke-width="2" style="flex-shrink:0;margin-top:2px;"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                    <div>
-                        <strong>Clash-Free Scheduling &amp; Venue Allocation</strong>
-                        <span>Coordinate ClassGroups, lecturer availability, and physical venues with cross-module IFA web services.</span>
-                    </div>
-                </div>
-                <div class="feature-item">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#93C5FD" stroke-width="2" style="flex-shrink:0;margin-top:2px;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                    <div>
-                        <strong>Role-Based Security &amp; Audit Integrity</strong>
-                        <span>Protected by session regeneration, brute-force lockout, HMAC-signed internal APIs, and strict RBAC.</span>
-                    </div>
-                </div>
-            </div>
-        </div>
+        <form method="POST" action="{{ route('login.submit') }}">
+            @csrf
 
-        <div style="font-size:0.78rem;color:#94A3B8;position:relative;z-index:1;">
-            © {{ date('Y') }} TAR UMT · BMIT3173 Integrative Programming (Group 2)
-        </div>
-    </section>
-
-    <section class="login-form-panel">
-        <div class="login-card">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
-                <span class="badge badge-navy">AY 2026/2027 · S2</span>
-                <span style="font-size:0.76rem;color:#64748B;">Single Portal Sign-In</span>
+            <div class="form-group">
+                <label for="email" style="display:none;">Email Address</label>
+                <div class="ant-input-affix">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    <input type="email" id="email" name="email" value="{{ old('email') }}" placeholder="Email address (e.g. admin@tarumt.edu.my)" required autofocus>
+                </div>
+                @error('email') <div class="error-text">{{ $message }}</div> @enderror
             </div>
 
-            <h3>Welcome back</h3>
-            <p class="login-sub">Sign in with your TAR UMT staff or student email address.</p>
-
-            @if(session('error'))
-                <div class="alert alert-danger">{{ session('error') }}</div>
-            @endif
-            @if(session('success'))
-                <div class="alert alert-success">{{ session('success') }}</div>
-            @endif
-
-            <form method="POST" action="{{ route('login.submit') }}">
-                @csrf
-
-                <div class="form-group">
-                    <label for="email">TAR UMT Email Address</label>
-                    <input type="email" id="email" name="email" value="{{ old('email') }}" placeholder="name@tarumt.edu.my" required autofocus>
-                    @error('email') <div class="error-text">{{ $message }}</div> @enderror
+            <div class="form-group">
+                <label for="password" style="display:none;">Password</label>
+                <div class="ant-input-affix">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    <input type="password" id="password" name="password" placeholder="Password" required>
+                    <button type="button" class="eye-toggle-btn" onclick="togglePasswordVisibility()" aria-label="Toggle password visibility">
+                        <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
                 </div>
-
-                <div class="form-group">
-                    <label for="password">Password</label>
-                    <input type="password" id="password" name="password" placeholder="Enter your password" required>
-                    @error('password') <div class="error-text">{{ $message }}</div> @enderror
-                </div>
-
-                <button type="submit" class="btn btn-crimson" style="width:100%;padding:11px 16px;font-size:0.92rem;margin-top:4px;">
-                    Sign In to Portal
-                </button>
-            </form>
-
-            <div class="demo-box">
-                <div class="demo-box-title">Quick Demo Role Fill (Password: Password@123)</div>
-                <div class="demo-pills">
-                    <button type="button" class="demo-pill-btn" onclick="fillDemo('admin@tarumt.edu.my')">Admin</button>
-                    <button type="button" class="demo-pill-btn" onclick="fillDemo('tanml@tarumt.edu.my')">Lecturer</button>
-                    <button type="button" class="demo-pill-btn" onclick="fillDemo('kosl@student.tarumt.edu.my')">Student</button>
-                </div>
+                @error('password') <div class="error-text">{{ $message }}</div> @enderror
             </div>
+
+            <div class="ant-login-row">
+                <label class="ant-checkbox-label">
+                    <input type="checkbox" name="remember">
+                    <span>Remember me</span>
+                </label>
+                <a href="#" onclick="alert('Password reset workflow will be connected by Module 1 (Edison Wong).'); return false;">Forgot password?</a>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">Sign In</button>
+        </form>
+
+        <div class="ant-divider">Quick Demo Login</div>
+
+        <div class="demo-pills">
+            <button type="button" class="demo-pill-btn" onclick="fillDemo('admin@tarumt.edu.my', 'Admin')">Admin</button>
+            <button type="button" class="demo-pill-btn" onclick="fillDemo('tanml@tarumt.edu.my', 'Lecturer')">Lecturer</button>
+            <button type="button" class="demo-pill-btn" onclick="fillDemo('kosl@student.tarumt.edu.my', 'Student')">Student</button>
         </div>
-    </section>
-</div>
+
+        <div id="demoNotice" class="alert alert-info" style="display:none;margin-top:14px;margin-bottom:0;padding:8px 12px;font-size:12px;"></div>
+    </div>
+
+    <div class="ant-login-footer">
+        TAR UMT · BMIT3173 Integrative Programming (AY 2026/2027 · Semester 2)
+    </div>
+</main>
 
 <script>
-function fillDemo(email) {
+function togglePasswordVisibility() {
+    var input = document.getElementById('password');
+    if (input) {
+        input.type = input.type === 'password' ? 'text' : 'password';
+    }
+}
+function fillDemo(email, roleLabel) {
     document.getElementById('email').value = email;
     document.getElementById('password').value = 'Password@123';
+    var notice = document.getElementById('demoNotice');
+    if (notice) {
+        notice.textContent = 'Demo credentials loaded for ' + roleLabel + ' (' + email + '). Click Sign In to continue.';
+        notice.style.display = 'block';
+    }
 }
 </script>
 @endsection
