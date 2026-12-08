@@ -12,12 +12,19 @@
 
 namespace App\Decorators;
 
-abstract class VenueAllocationDecorator
+abstract class VenueAllocationDecorator implements AllocationComponent
 {
-    abstract public function getDescription(): string;
+    public function __construct(
+        protected readonly AllocationComponent $wrapped
+    ) {}
 
-    /**
-     * @return array<int, string>
-     */
-    abstract public function getAddons(): array;
+    public function getDescription(): string
+    {
+        return $this->wrapped->getDescription();
+    }
+
+    public function getAddons(): array
+    {
+        return $this->wrapped->getAddons();
+    }
 }
