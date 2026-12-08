@@ -76,6 +76,10 @@ class EnrollmentController extends Controller
                 if ($group->courseId !== $course->courseId || (int) $group->year !== (int) $data['year'] || (int) $group->semester !== (int) $data['semester']) {
                     throw ValidationException::withMessages(['classGroupId' => 'The group must match the selected programme, year and semester.']);
                 }
+                $duplicates = CourseEnrollment::where('userId', $student->userId)->where('courseId', $data['courseId'])
+                    ->where('year', $data['year'])->where('semester', $data['semester']);
+                if ($enrollmentId) $duplicates->where('enrollmentId', '!=', $enrollmentId);
+                if ($duplicates->exists()) throw ValidationException::withMessages(['courseId' => 'This student already has an enrollment for that programme and term. Edit the existing record instead.']);
                 if ($data['status'] === 'active') {
                     if ($student->status !== 'active' || $course->status !== 'active' || $group->status !== 'active') {
                         throw ValidationException::withMessages(['status' => 'Active enrollment requires an active student, programme and class group.']);
@@ -86,10 +90,6 @@ class EnrollmentController extends Controller
                         throw ValidationException::withMessages(['classGroupId' => 'This class group is full.']);
                     }
                 }
-                $duplicates = CourseEnrollment::where('userId', $student->userId)->where('courseId', $data['courseId'])
-                    ->where('year', $data['year'])->where('semester', $data['semester']);
-                if ($enrollmentId) $duplicates->where('enrollmentId', '!=', $enrollmentId);
-                if ($duplicates->exists()) throw ValidationException::withMessages(['courseId' => 'This student already has an enrollment for that programme and term. Edit the existing record instead.']);
                 if (!$enrollmentId) {
                     $highest = CourseEnrollment::pluck('enrollmentId')->map(fn ($id) => preg_match('/^CE([0-9]+)$/', $id, $m) ? (int) $m[1] : 0)->max() ?? 0;
                     $record->enrollmentId = 'CE' . str_pad((string) ($highest + 1), 4, '0', STR_PAD_LEFT);

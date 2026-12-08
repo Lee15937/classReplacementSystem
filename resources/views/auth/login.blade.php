@@ -55,7 +55,7 @@
 
             <div class="ant-login-row">
                 <label class="ant-checkbox-label">
-                    <input type="checkbox" name="remember">
+                    <input type="checkbox" name="remember" value="1">
                     <span>Remember me</span>
                 </label>
                 <a href="{{ route('password.request') }}">Forgot password?</a>

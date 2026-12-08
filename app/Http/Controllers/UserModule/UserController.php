@@ -92,7 +92,7 @@ class UserController extends Controller
             'phone' => ['nullable', 'string', 'max:30'],
             'department' => ['nullable', 'string', 'max:100'],
             'status' => ['required', 'in:active,inactive'],
-            'password' => ['required', 'string', 'max:72', 'confirmed', Password::min(12)->mixedCase()->numbers()->symbols()],
+            'password' => ['required', 'string', 'max:72', new \App\Rules\MaxPasswordBytes(), 'confirmed', Password::min(12)->mixedCase()->numbers()->symbols()],
         ]);
         $factory = match ($attributes['role']) {
             'admin' => new AdminAccountFactory(),
@@ -129,7 +129,7 @@ class UserController extends Controller
             'phone' => ['nullable', 'string', 'max:30'],
             'department' => ['nullable', 'string', 'max:100'],
             'status' => ['required', 'in:active,inactive'],
-            'password' => ['nullable', 'string', 'max:72', 'confirmed', Password::min(12)->mixedCase()->numbers()->symbols()],
+            'password' => ['nullable', 'string', 'max:72', new \App\Rules\MaxPasswordBytes(), 'confirmed', Password::min(12)->mixedCase()->numbers()->symbols()],
         ]);
         if ($request->user()->getKey() === $user->getKey()
             && ($attributes['role'] !== 'admin' || $attributes['status'] !== 'active')) {

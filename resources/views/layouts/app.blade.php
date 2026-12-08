@@ -1,5 +1,6 @@
 {{--
   Shared Ant Design 5.x ProLayout Shell — TAR UMT Class Replacement Management System
+  @coauthor Edison Wong Ka Wang (25WMR09826) - Shared account dropdown
   Converted from Google Stitch (stitch_tar_umt_crms_portal)
   @author Ko Soon Lee (25WMR12907) - Course & Subject Module & Shared UI System
 --}}
@@ -11,6 +12,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'TAR UMT CRMS') — TAR UMT CRMS</title>
     <link rel="stylesheet" href="{{ asset('css/tarumt-crms.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/account-menu.css') }}">
 </head>
 <body>
 @auth
@@ -145,18 +147,23 @@
                     <span>AY 2026/2027 · Sem 2</span>
                 </span>
 
-                <div class="user-chip">
-                    <div class="user-avatar">{{ $initials ?: 'U' }}</div>
-                    <span class="user-name">{{ $currentUser->name }}</span>
-                    <span class="role-pill">{{ $currentUser->role }}</span>
-                </div>
-
-                <form method="POST" action="{{ route('logout') }}" style="display:inline;">
-                    @csrf
-                    <button type="submit" class="icon-btn danger" title="Sign Out" aria-label="Sign out">
-                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-                    </button>
-                </form>
+                <details class="account-menu" id="account-menu">
+                    <summary class="user-chip account-menu-trigger" aria-label="Account settings for {{ $currentUser->name }}">
+                        <span class="user-avatar">{{ $initials ?: 'U' }}</span>
+                        <span class="user-name">{{ $currentUser->name }}</span>
+                        <span class="role-pill">{{ $currentUser->role }}</span>
+                        <svg class="account-menu-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                    </summary>
+                    <div class="account-menu-panel">
+                        <div class="account-menu-identity"><strong>{{ $currentUser->name }}</strong><span>{{ $currentUser->userId }} · {{ ucfirst($currentUser->role) }}</span></div>
+                        <a class="account-menu-item" href="{{ route('account.profile.edit') }}">Edit Profile</a>
+                        <a class="account-menu-item" href="{{ route('account.password.edit') }}">Change Password</a>
+                        <form method="POST" action="{{ route('logout') }}" class="account-menu-logout">
+                            @csrf
+                            <button type="submit" class="account-menu-item account-menu-signout">Sign Out</button>
+                        </form>
+                    </div>
+                </details>
             </div>
         </header>
 
@@ -208,6 +215,7 @@
     </div>
 </div>
 
+<script src="{{ asset('js/account-menu.js') }}" defer></script>
 <script>
 function toggleSidebar(open) {
     var sb = document.getElementById('appSidebar');

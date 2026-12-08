@@ -131,4 +131,75 @@ class UserModuleCompletionTest extends TestCase
         $this->get(route('student.password.edit'))->assertRedirect(route('login'));
         $this->put(route('student.password.change'), [])->assertRedirect(route('login'));
     }
+
+    public function test_shared_account_menu_and_profile_work_for_all_roles(): void
+    {
+        foreach (['admin', 'lecturer', 'student'] as $index => $role) {
+            $this->flushSession();
+            $user = $this->student('U91'.$index);
+            $user->update(['role' => $role]);
+            $this->actingAs($user)->get(route('account.profile.edit'))->assertOk()
+                ->assertSee('id="account-menu"', false)
+                ->assertSee(route('account.password.edit'), false)
+                ->assertSee('Sign Out');
+            $this->put(route('account.profile.update'), ['name' => 'Updated '.$role, 'email' => $user->email, 'phone' => '0123456789', 'role' => 'admin', 'status' => 'inactive'])
+                ->assertRedirect(route($role.'.dashboard'));
+            $this->assertSame('Updated '.$role, $user->fresh()->name);
+            $this->assertSame($role, $user->fresh()->role);
+            $this->assertSame('active', $user->fresh()->status);
+            $this->get(route('account.password.edit'))->assertOk();
+            $this->put(route('account.password.change'), ['current_password' => 'OriginalPass@123', 'password' => 'ChangedPassword@123', 'password_confirmation' => 'ChangedPassword@123'])
+                ->assertRedirect(route('login'));
+            $this->assertGuest();
+            $this->assertTrue(\Illuminate\Support\Facades\Hash::check('ChangedPassword@123', $user->fresh()->password));
+        }
+    }
+
+    public function test_shared_account_routes_require_login(): void
+    {
+        $this->get(route('account.profile.edit'))->assertRedirect(route('login'));
+        $this->get(route('account.password.edit'))->assertRedirect(route('login'));
+        $this->put(route('account.profile.update'), [])->assertRedirect(route('login'));
+        $this->put(route('account.password.change'), [])->assertRedirect(route('login'));
+    }
+
+    public function test_login_honors_remember_me_and_rejects_inactive_accounts(): void
+    {
+        $user = $this->student();
+        $this->post(route('login.submit'), ['email' => $user->email, 'password' => 'OriginalPass@123', 'remember' => '1'])
+            ->assertRedirect(route('student.dashboard'))
+            ->assertCookie(auth()->guard('web')->getRecallerName());
+        $this->assertNotEmpty($user->fresh()->remember_token);
+        $this->post(route('logout'))->assertRedirect(route('login'));
+        $this->assertGuest();
+        $user->update(['status' => 'inactive']);
+        $this->post(route('login.submit'), ['email' => $user->email, 'password' => 'OriginalPass@123'])->assertSessionHas('error');
+        $this->assertGuest();
+    }
+
+    public function test_five_wrong_passwords_lock_the_account_even_with_correct_password_afterward(): void
+    {
+        $user = $this->student();
+        for ($i = 0; $i < 5; $i++) $this->post(route('login.submit'), ['email' => $user->email, 'password' => 'wrong'])->assertRedirect();
+        $this->assertSame(5, $user->fresh()->failed_login_attempts);
+        $this->assertTrue($user->fresh()->locked_until->isFuture());
+        $this->post(route('login.submit'), ['email' => $user->email, 'password' => 'OriginalPass@123'])->assertSessionHas('error');
+        $this->assertGuest();
+    }
+
+    public function test_multibyte_password_over_bcrypt_byte_limit_is_rejected(): void
+    {
+        $user = $this->student();
+        $password = str_repeat('é', 35).'Aa1!';
+        $this->actingAs($user)->put(route('account.password.change'), ['current_password' => 'OriginalPass@123', 'password' => $password, 'password_confirmation' => $password])
+            ->assertSessionHasErrors('password');
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('OriginalPass@123', $user->fresh()->password));
+    }
+
+    public function test_session_cookie_security_defaults(): void
+    {
+        $this->assertTrue(config('session.http_only'));
+        $this->assertSame('strict', config('session.same_site'));
+        $this->assertSame(30, config('session.lifetime'));
+    }
 }

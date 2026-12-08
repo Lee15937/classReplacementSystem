@@ -86,7 +86,7 @@
 <div class="card" style="margin-top:24px;">
     <div class="card-header">
         <div><div class="card-title">My Profile</div><div class="card-subtitle">Keep your name and contact details up to date. Contact the academic office for academic or account-status changes.</div></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;"><a class="btn btn-secondary" href="{{ route('student.profile.edit') }}">Edit Profile</a><a class="btn btn-secondary" href="{{ route('student.password.edit') }}">Change Password</a></div>
+
     </div>
     <div class="form-grid">
         <div><strong>Full name</strong><p>{{ $user->name }}</p></div>

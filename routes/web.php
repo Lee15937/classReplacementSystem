@@ -15,6 +15,7 @@ use App\Http\Controllers\UserModule\LoginController;
 use App\Http\Controllers\UserModule\PasswordResetController;
 use App\Http\Controllers\UserModule\UserController;
 use App\Http\Controllers\UserModule\StudentProfileController;
+use App\Http\Controllers\UserModule\AccountProfileController;
 use App\Http\Controllers\UserModule\EnrollmentController;
 use App\Http\Controllers\UserModule\UserAnalyticsController;
 use App\Http\Controllers\VenueModule\VenueController;
@@ -52,6 +53,14 @@ Route::middleware('guest')->group(function () {
 
     Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:10,1')->name('login.submit');
+});
+
+// @author Edison Wong Ka Wang (25WMR09826) - Shared account self-service
+Route::prefix('account')->name('account.')->middleware(['auth', 'role:admin,lecturer,student'])->group(function () {
+    Route::get('/profile/edit', [AccountProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profile', [AccountProfileController::class, 'update'])->middleware('throttle:10,1')->name('profile.update');
+    Route::get('/password', [AccountProfileController::class, 'passwordForm'])->name('password.edit');
+    Route::put('/password', [AccountProfileController::class, 'changePassword'])->middleware('throttle:5,1')->name('password.change');
 });
 
 Route::post('/logout', [LoginController::class, 'logout'])
