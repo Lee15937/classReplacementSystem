@@ -44,6 +44,10 @@
                                 <form method="POST" action="{{ route('admin.replacements.decision', $replacement->replacementId) }}" style="margin-top:8px;display:flex;gap:6px;">
                                     @csrf
                                     @method('PUT')
+                                    <label style="display:flex;align-items:center;gap:6px;font-size:12px;">
+                                        <input type="checkbox" name="cancellationVerified" value="1" @checked(old('cancellationVerified') === '1')>
+                                        I verified the missed class was cancelled
+                                    </label>
                                     <button class="btn btn-primary btn-sm" name="status" value="approved" type="submit">Approve</button>
                                     <button class="btn btn-secondary btn-sm" name="status" value="rejected" type="submit">Reject</button>
                                 </form>

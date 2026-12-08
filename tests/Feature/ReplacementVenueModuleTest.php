@@ -13,6 +13,7 @@ use App\Models\Replacement;
 use App\Models\ReplacementAppeal;
 use App\Models\ReplacementRoster;
 use App\Models\User;
+use App\Models\VenueAllocation;
 use App\Notifications\ReplacementAppealNotification;
 use App\Support\InternalApiToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -81,6 +82,31 @@ class ReplacementVenueModuleTest extends TestCase
         ]);
     }
 
+    public function test_student_appeal_api_enforces_ownership_and_allows_scoped_module_reads(): void
+    {
+        $this->withToken(InternalApiToken::generate('student', 'U0006'))
+            ->getJson('/api/appeals/byStudent/U0005')
+            ->assertForbidden();
+
+        $this->withToken(InternalApiToken::generate('student', 'U0005'))
+            ->getJson('/api/appeals/byStudent/U0005')
+            ->assertOk()
+            ->assertJsonPath('status', 'S')
+            ->assertJsonMissingPath('data.0.evidencePath');
+
+        $this->withToken(InternalApiToken::generate('module4', 'SYSTEM'))
+            ->getJson('/api/appeals/byStudent/U0005')
+            ->assertOk()
+            ->assertJsonPath('data.0.appealStatus', 'pending')
+            ->assertJsonMissingPath('data.0.evidencePath')
+            ->assertJsonMissingPath('data.0.reason')
+            ->assertJsonMissingPath('data.0.adminRemarks');
+
+        $this->withToken(InternalApiToken::generate('admin', 'U0001'))
+            ->getJson('/api/appeals/byStudent/U0005')
+            ->assertOk();
+    }
+
     public function test_lecturer_can_request_and_admin_can_reserve_a_conflict_free_room(): void
     {
         Http::fake([
@@ -94,6 +120,16 @@ class ReplacementVenueModuleTest extends TestCase
                     'dayOfWeek' => 'Monday',
                 ],
             ]),
+            '*/venues/allocate' => Http::response([
+                'status' => 'S',
+                'requestID' => 'TEST-VENUE',
+                'timeStamp' => now()->format('Y-m-d H:i:s'),
+                'data' => [
+                    'replacementId' => 'R0002',
+                    'venueId' => 'V0001',
+                    'status' => 'locked',
+                ],
+            ], 201),
         ]);
 
         $replacementDate = Carbon::today()->next('Monday')->addWeek()->toDateString();
@@ -117,15 +153,16 @@ class ReplacementVenueModuleTest extends TestCase
         $this->assertSame('pending', $replacement->status);
 
         $this->actingAs(User::findOrFail('U0001'))
-            ->put("/admin/replacements/{$replacement->replacementId}/decision", ['status' => 'approved'])
+            ->put("/admin/replacements/{$replacement->replacementId}/decision", [
+                'status' => 'approved',
+                'cancellationVerified' => '1',
+            ])
             ->assertRedirect('/admin/replacements');
 
-        $this->assertDatabaseHas('venue_allocations', [
-            'replacementId' => $replacement->replacementId,
-            'venueId' => 'V0001',
-            'allocationDate' => $replacementDate,
-            'status' => 'locked',
-        ]);
+        Http::assertSent(fn ($request): bool => str_ends_with($request->url(), '/venues/allocate')
+            && $request->method() === 'POST'
+            && $request['replacementId'] === $replacement->replacementId
+            && $request['venueId'] === 'V0001');
         $this->assertDatabaseHas('replacements', [
             'replacementId' => $replacement->replacementId,
             'status' => 'approved',
@@ -134,6 +171,54 @@ class ReplacementVenueModuleTest extends TestCase
             3,
             ReplacementRoster::query()->where('replacementId', $replacement->replacementId)->count()
         );
+    }
+
+    public function test_admin_cannot_approve_replacement_without_confirming_class_cancellation(): void
+    {
+        $replacement = Replacement::findOrFail('R0001');
+        $replacement->update(['status' => 'pending']);
+
+        $this->actingAs(User::findOrFail('U0001'))
+            ->from('/admin/replacements')
+            ->put("/admin/replacements/{$replacement->replacementId}/decision", ['status' => 'approved'])
+            ->assertSessionHasErrors('cancellationVerified');
+
+        $this->assertDatabaseHas('replacements', [
+            'replacementId' => $replacement->replacementId,
+            'status' => 'pending',
+        ]);
+    }
+
+    public function test_failed_venue_api_allocation_keeps_replacement_pending(): void
+    {
+        Http::fake([
+            '*/venues/allocate' => Http::response([
+                'status' => 'F',
+                'requestID' => 'TEST-VENUE-FAIL',
+                'timeStamp' => now()->format('Y-m-d H:i:s'),
+                'message' => 'Venue is unavailable.',
+                'data' => null,
+            ], 409),
+        ]);
+        $replacement = Replacement::findOrFail('R0001');
+        $replacement->update(['status' => 'pending']);
+        VenueAllocation::query()->where('replacementId', $replacement->replacementId)->delete();
+
+        $this->actingAs(User::findOrFail('U0001'))
+            ->from('/admin/replacements')
+            ->put("/admin/replacements/{$replacement->replacementId}/decision", [
+                'status' => 'approved',
+                'cancellationVerified' => '1',
+            ])
+            ->assertSessionHasErrors('venueId');
+
+        $this->assertDatabaseHas('replacements', [
+            'replacementId' => $replacement->replacementId,
+            'status' => 'pending',
+        ]);
+        $this->assertDatabaseMissing('venue_allocations', [
+            'replacementId' => $replacement->replacementId,
+        ]);
     }
 
     public function test_venue_availability_api_excludes_recurring_timetable_conflicts(): void
@@ -150,6 +235,38 @@ class ReplacementVenueModuleTest extends TestCase
             'V0001',
             collect($response->json('data'))->pluck('venueId')->all()
         );
+    }
+
+    public function test_venue_api_verifies_replacement_details_through_module_five(): void
+    {
+        $replacement = Replacement::findOrFail('R0001');
+        Http::fake([
+            '*/replacements/R0001*' => Http::response([
+                'status' => 'S',
+                'requestID' => 'TEST-REPLACEMENT',
+                'timeStamp' => now()->format('Y-m-d H:i:s'),
+                'data' => $replacement->toArray(),
+            ]),
+        ]);
+        $token = InternalApiToken::generate('admin', 'U0001');
+
+        $this->withToken($token)
+            ->postJson('/api/venues/allocate', [
+                'replacementId' => $replacement->replacementId,
+                'venueId' => 'V0002',
+            ])
+            ->assertCreated()
+            ->assertJsonPath('status', 'S');
+
+        Http::assertSent(function ($request): bool {
+            $authorization = $request->header('Authorization');
+            $token = is_array($authorization) ? ($authorization[0] ?? '') : (string) $authorization;
+            $claims = InternalApiToken::verify(substr($token, 7));
+
+            return str_ends_with((string) parse_url($request->url(), PHP_URL_PATH), '/replacements/R0001')
+                && $request->method() === 'GET'
+                && ($claims['role'] ?? null) === 'module4';
+        });
     }
 
     public function test_replacement_appeal_and_venue_pages_render_for_their_roles(): void

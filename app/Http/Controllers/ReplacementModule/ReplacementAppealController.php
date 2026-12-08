@@ -17,6 +17,7 @@ use App\Models\User;
 use App\Models\Venue;
 use App\Services\ReplacementModule\ReplacementRosterService;
 use App\Services\ReplacementModule\TimetableApiClient;
+use App\Services\ReplacementModule\VenueApiClient;
 use App\Services\VenueModule\VenueAvailabilityService;
 use App\Support\IfaResponse;
 use Illuminate\Database\Eloquent\Builder;
@@ -38,6 +39,7 @@ class ReplacementAppealController extends Controller
     public function __construct(
         private readonly VenueAvailabilityService $venueAvailability,
         private readonly TimetableApiClient $timetableApiClient,
+        private readonly VenueApiClient $venueApiClient,
         private readonly ReplacementRosterService $rosterService
     ) {}
 
@@ -132,11 +134,15 @@ class ReplacementAppealController extends Controller
 
     public function decideReplacement(Request $request, string $replacementId): RedirectResponse
     {
-        $data = $request->validate([
+        $rules = [
             'status' => ['required', Rule::in(['approved', 'rejected'])],
-        ]);
+        ];
+        if ($request->input('status') === 'approved') {
+            $rules['cancellationVerified'] = ['required', 'accepted'];
+        }
+        $data = $request->validate($rules);
 
-        DB::transaction(function () use ($replacementId, $data): void {
+        $replacement = DB::transaction(function () use ($replacementId, $data): Replacement {
             $replacement = Replacement::query()->lockForUpdate()->findOrFail($replacementId);
             if ($replacement->status !== 'pending') {
                 throw ValidationException::withMessages([
@@ -152,12 +158,48 @@ class ReplacementAppealController extends Controller
                 }
 
                 $replacement->update(['status' => 'approved']);
-                $this->venueAvailability->allocate($replacement, $replacement->requestedVenueId);
-                $this->rosterService->sync($replacement);
             } else {
                 $replacement->update(['status' => 'rejected']);
             }
+
+            return $replacement->fresh();
         });
+
+        if ($data['status'] === 'approved') {
+            try {
+                $this->venueApiClient->allocateReplacement(
+                    $replacement->replacementId,
+                    $replacement->requestedVenueId
+                );
+            } catch (Throwable $exception) {
+                $allocationConfirmed = $replacement->venueAllocation()
+                    ->where('venueId', $replacement->requestedVenueId)
+                    ->whereDate('allocationDate', $replacement->replacementDate)
+                    ->where('status', 'locked')
+                    ->exists();
+
+                Log::log($allocationConfirmed ? 'warning' : 'error', 'Module 4 venue allocation request did not return a confirmed response.', [
+                    'replacementId' => $replacement->replacementId,
+                    'venueId' => $replacement->requestedVenueId,
+                    'exception' => $exception->getMessage(),
+                ]);
+
+                if (! $allocationConfirmed) {
+                    DB::transaction(function () use ($replacement): void {
+                        $current = Replacement::query()->lockForUpdate()->findOrFail($replacement->replacementId);
+                        if ($current->status === 'approved' && ! $current->venueAllocation()->where('status', 'locked')->exists()) {
+                            $current->update(['status' => 'pending']);
+                        }
+                    });
+
+                    throw ValidationException::withMessages([
+                        'venueId' => 'The venue service could not confirm the allocation. The request remains pending; please retry.',
+                    ]);
+                }
+            }
+
+            DB::transaction(fn () => $this->rosterService->sync($replacement->fresh()));
+        }
 
         return redirect()->route('admin.replacements.index')
             ->with('success', 'The replacement request has been '.$data['status'].'.');
@@ -391,11 +433,26 @@ class ReplacementAppealController extends Controller
 
     public function apiAppealsByStudent(Request $request, string $studentId): JsonResponse
     {
+        $role = $request->attributes->get('api_role');
+        $callerId = $request->attributes->get('api_user_id');
+        $isModuleConsumer = in_array($role, ['module1', 'module4'], true);
+        if ($role !== 'admin' && ! $isModuleConsumer && ! ($role === 'student' && $callerId === $studentId)) {
+            return IfaResponse::fail('Forbidden. You may only view your own appeals.', null, $request, 403);
+        }
+
         try {
             $appeals = ReplacementAppeal::with('replacement')
                 ->where('studentId', $studentId)
                 ->orderBy('appealId')
                 ->get();
+            $appeals->each(function (ReplacementAppeal $appeal) use ($isModuleConsumer): void {
+                $appeal->setAttribute('appealStatus', $appeal->status);
+                $appeal->append('appealStatus');
+                $appeal->makeHidden('evidencePath');
+                if ($isModuleConsumer) {
+                    $appeal->makeHidden(['reason', 'adminRemarks']);
+                }
+            });
 
             return IfaResponse::success($appeals, "Appeals for student '{$studentId}' retrieved successfully.", $request, 200, $appeals->count());
         } catch (Throwable $exception) {
