@@ -12,6 +12,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Replacement;
 use App\Models\Venue;
 use App\Models\VenueAllocation;
+use App\Services\VenueModule\ReplacementApiClient;
 use App\Services\VenueModule\VenueAvailabilityService;
 use App\Support\IfaResponse;
 use Illuminate\Http\JsonResponse;
@@ -26,7 +27,10 @@ use Throwable;
 
 class VenueController extends Controller
 {
-    public function __construct(private readonly VenueAvailabilityService $availability) {}
+    public function __construct(
+        private readonly VenueAvailabilityService $availability,
+        private readonly ReplacementApiClient $replacementApiClient
+    ) {}
 
     /* =========================================================================
      * Web MVC Actions (Admin Portal)
@@ -83,8 +87,13 @@ class VenueController extends Controller
             'block' => ['required', 'string', 'max:30'],
             'capacity' => ['required', 'integer', 'min:1', 'max:65535'],
             'amenities' => ['nullable', 'string'],
-            'status' => ['required', Rule::in(['available', 'maintenance', 'inactive'])],
+            'status' => ['required', Rule::in(['available','booked', 'maintenance', 'inactive'])],
+            'maintenanceReason' => ['nullable', 'required_if:status,maintenance', 'string', 'max:500'],
         ]);
+
+        $validated['maintenanceReason'] = $validated['status'] === 'maintenance'
+        ? $validated['maintenanceReason']
+        : null;
 
         $venue = DB::transaction(function () use ($validated): Venue {
             $validated['venueId'] = $this->generateNextVenueId();
@@ -128,9 +137,14 @@ class VenueController extends Controller
             'venueType' => ['required', Rule::in(['Lecture Hall', 'Computer Lab', 'Tutorial Room'])],
             'block' => ['required', 'string', 'max:30'],
             'capacity' => ['required', 'integer', 'min:1'],
-            'status' => ['required', Rule::in(['available', 'maintenance', 'inactive'])],
+            'status' => ['required', Rule::in(['available','booked', 'maintenance', 'inactive'])],
             'amenities' => ['nullable', 'string'],
+            'maintenanceReason' => ['nullable', 'required_if:status,maintenance', 'string', 'max:500'],
         ]);
+
+        $validated['maintenanceReason'] = $validated['status'] === 'maintenance'
+        ? $validated['maintenanceReason']
+        : null;
 
         $venue->update($validated);
 
@@ -152,6 +166,23 @@ class VenueController extends Controller
             return redirect()
                 ->route('admin.venues.index')
                 ->with('error', "Cannot delete venue {$venue->venueId} ({$venue->venueCode}) because it has existing allocations.");
+        }
+
+        $isMaintenanceOrUnavailable = in_array(
+            $venue->status,
+            ['maintenance', 'inactive'],
+            true
+        );
+
+        $hasAllocations = $venue->allocations()->exists();
+
+        if ($isMaintenanceOrUnavailable || $hasAllocations) {
+        return redirect()
+            ->route('admin.venues.index')
+            ->with(
+                'error',
+                "Cannot delete {$venue->venueCode}: maintenance, unavailable, or allocated venues cannot be deleted."
+            );
         }
 
         $venueCode = $venue->venueCode;
@@ -230,6 +261,34 @@ class VenueController extends Controller
         }
         if (! $this->mayManageReplacement($request, $replacement)) {
             return IfaResponse::fail('Forbidden. You may only manage your own replacement requests.', null, $request, 403);
+        }
+
+        try {
+            $replacementDetails = $this->replacementApiClient->getReplacement($replacement->replacementId);
+        } catch (Throwable $exception) {
+            Log::error('Unable to verify replacement details with Module 5 API.', [
+                'replacementId' => $replacement->replacementId,
+                'exception' => $exception->getMessage(),
+            ]);
+
+            return IfaResponse::error('Unable to verify replacement details.', $request, 502);
+        }
+
+        $expectedVenueId = $replacementDetails['requestedVenueId']
+            ?? $replacement->venueAllocation()->where('status', 'locked')->value('venueId');
+        if ($replacementDetails['status'] !== 'approved'
+            || $expectedVenueId !== $data['venueId']
+            || $replacementDetails['timetableId'] !== $replacement->timetableId
+            || $replacementDetails['replacementDate'] !== $replacement->replacementDate
+            || substr($replacementDetails['startTime'], 0, 5) !== substr((string) $replacement->startTime, 0, 5)
+            || substr($replacementDetails['endTime'], 0, 5) !== substr((string) $replacement->endTime, 0, 5)
+            || $replacementDetails['headcount'] !== (int) $replacement->headcount) {
+            return IfaResponse::fail(
+                'Module 5 replacement details do not match an approved allocation request.',
+                null,
+                $request,
+                409
+            );
         }
 
         try {

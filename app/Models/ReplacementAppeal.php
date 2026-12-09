@@ -33,10 +33,32 @@ class ReplacementAppeal extends Model
         'reason',
         'appealType',
         'evidencePath',
+        'documentPath',
         'status',
+        'appealStatus',
         'adminRemarks',
         'reviewedBy',
     ];
+
+    public function getDocumentPathAttribute(): ?string
+    {
+        return $this->attributes['evidencePath'] ?? null;
+    }
+
+    public function setDocumentPathAttribute(?string $value): void
+    {
+        $this->attributes['evidencePath'] = $value;
+    }
+
+    public function getAppealStatusAttribute(): ?string
+    {
+        return $this->attributes['status'] ?? null;
+    }
+
+    public function setAppealStatusAttribute(?string $value): void
+    {
+        $this->attributes['status'] = $value;
+    }
 
     public function replacement(): BelongsTo
     {

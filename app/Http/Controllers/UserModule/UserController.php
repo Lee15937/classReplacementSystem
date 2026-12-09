@@ -6,12 +6,8 @@
  * - The read-only IFA REST API endpoints below (apiShow, apiLecturers, apiEnrollmentsByStudent,
  *   apiEnrollmentsByCourse, apiEnrollmentCountsByCourse) are pre-built so Module 2 (Course & Subject)
  *   and Module 3 (Timetable) can consume live enrollment & ClassGroup data right away.
- * - Your TODOs for Module 1:
- *   1. Implement User CRUD (Admin, Lecturer, Student) using the Factory Method pattern in
- *      app/Patterns/UserModule/UserAccountFactory.php.
- *   2. Implement Course & ClassGroup Enrollment management (assigning students to courses + classGroups).
- *   3. Implement Forgot Password / Email Reset workflow & Enrollment Analytics dashboard.
- *   4. Add your own Secure Coding defenses (e.g. brute-force lockout, strong password policy, audit logging).
+ * Module 1 includes user management, Factory Method account creation,
+ * course/class-group enrollment, password recovery, profile and analytics.
  *
  * @author Edison Wong Ka Wang (25WMR09826) - User Identity & Course Enrollment Module
  * @coauthor Ko Soon Lee (25WMR12907) - Pre-built IFA APIs for cross-module integration
@@ -20,6 +16,14 @@
 namespace App\Http\Controllers\UserModule;
 
 use App\Http\Controllers\Controller;
+use App\Factories\AdminAccountFactory;
+use App\Factories\LecturerAccountFactory;
+use App\Factories\StudentAccountFactory;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\Rule;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Validation\ValidationException;
 use App\Models\CourseEnrollment;
 use App\Models\User;
 use App\Support\IfaResponse;
@@ -36,15 +40,114 @@ class UserController extends Controller
      * Starter Web Views (Expand with your full Module 1 UI)
      * ========================================================================= */
 
-    public function index(): View
+    public function index(Request $request): View
     {
-        $users = User::with(['enrollments.course', 'enrollments.classGroup'])
-            ->orderBy('userId')
-            ->paginate(10);
-
-        return view('admin.userModule.index', [
-            'users' => $users,
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+            'role' => ['nullable', 'in:admin,lecturer,student'],
+            'status' => ['nullable', 'in:active,inactive'],
         ]);
+        $search = trim($filters['search'] ?? '');
+        $role = $filters['role'] ?? '';
+        $status = $filters['status'] ?? '';
+
+        $query = User::with(['enrollments.course', 'enrollments.classGroup']);
+
+        if ($search !== '') {
+            // Group OR conditions so role and status apply to both search fields.
+            $query->where(function ($query) use ($search) {
+                $query->where('userId', 'like', '%' . $search . '%')
+                    ->orWhere('name', 'like', '%' . $search . '%');
+            });
+        }
+
+        if ($role !== '') {
+            $query->where('role', $role);
+        }
+
+        if ($status !== '') {
+            $query->where('status', $status);
+        }
+
+        $users = $query->orderBy('userId')->paginate(10)->withQueryString();
+
+        return view('admin.userModule.index', compact('users', 'search', 'role', 'status'));
+    }
+
+    public function create(): View
+    {
+        return view('admin.userModule.create');
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $request->merge([
+            'name' => is_string($request->input('name')) ? trim($request->input('name')) : $request->input('name'),
+            'email' => is_string($request->input('email')) ? strtolower(trim($request->input('email'))) : $request->input('email'),
+        ]);
+        $attributes = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'email' => ['required', 'string', 'email', 'max:150', 'unique:users,email'],
+            'role' => ['required', 'in:admin,lecturer,student'],
+            'phone' => ['nullable', 'string', 'max:30'],
+            'department' => ['nullable', 'string', 'max:100'],
+            'status' => ['required', 'in:active,inactive'],
+            'password' => ['required', 'string', 'max:72', new \App\Rules\MaxPasswordBytes(), 'confirmed', Password::min(12)->mixedCase()->numbers()->symbols()],
+        ]);
+        $factory = match ($attributes['role']) {
+            'admin' => new AdminAccountFactory(),
+            'lecturer' => new LecturerAccountFactory(),
+            'student' => new StudentAccountFactory(),
+        };
+        try {
+            $user = $factory->provision($attributes);
+        } catch (UniqueConstraintViolationException $exception) {
+            if (User::where('email', $attributes['email'])->exists()) {
+                throw ValidationException::withMessages(['email' => 'This email address is already registered.']);
+            }
+            throw $exception;
+        }
+        return redirect()->route('admin.users.index')->with('success', "User {$user->userId} created successfully.");
+    }
+
+    public function edit(string $id): View
+    {
+        return view('admin.userModule.edit', ['user' => User::findOrFail($id)]);
+    }
+
+    public function update(Request $request, string $id): RedirectResponse
+    {
+        $user = User::findOrFail($id);
+        $request->merge([
+            'name' => is_string($request->input('name')) ? trim($request->input('name')) : $request->input('name'),
+            'email' => is_string($request->input('email')) ? strtolower(trim($request->input('email'))) : $request->input('email'),
+        ]);
+        $attributes = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'email' => ['required', 'string', 'email', 'max:150', Rule::unique('users', 'email')->ignore($user)],
+            'role' => ['required', 'in:admin,lecturer,student'],
+            'phone' => ['nullable', 'string', 'max:30'],
+            'department' => ['nullable', 'string', 'max:100'],
+            'status' => ['required', 'in:active,inactive'],
+            'password' => ['nullable', 'string', 'max:72', new \App\Rules\MaxPasswordBytes(), 'confirmed', Password::min(12)->mixedCase()->numbers()->symbols()],
+        ]);
+        if ($request->user()->getKey() === $user->getKey()
+            && ($attributes['role'] !== 'admin' || $attributes['status'] !== 'active')) {
+            throw ValidationException::withMessages(['status' => 'You cannot deactivate your own account or remove your own admin access.']);
+        }
+        if ($attributes['role'] !== $user->role
+            && ($user->enrollments()->exists() || $user->teachingTimetables()->exists())) {
+            throw ValidationException::withMessages(['role' => 'This user has enrollment or teaching records. Resolve those assignments before changing their role.']);
+        }
+        if (empty($attributes['password'])) {
+            unset($attributes['password']);
+        }
+        try {
+            $user->update($attributes);
+        } catch (UniqueConstraintViolationException $exception) {
+            throw ValidationException::withMessages(['email' => 'This email address is already registered.']);
+        }
+        return redirect()->route('admin.users.index')->with('success', "User {$user->userId} updated successfully.");
     }
 
     public function lecturerDashboard(): View
@@ -56,12 +159,13 @@ class UserController extends Controller
         ]);
     }
 
-    public function studentDashboard(): View
+    public function studentDashboard(\App\Services\UserModule\StudentAppealClient $appealClient): View
     {
         $user = Auth::user()->load(['enrollments.course', 'enrollments.classGroup']);
 
         return view('student.dashboard', [
             'user' => $user,
+            'appealSummary' => $appealClient->forCurrentStudent(),
         ]);
     }
 
@@ -74,6 +178,10 @@ class UserController extends Controller
      */
     public function apiShow(Request $request, string $id): JsonResponse
     {
+        if ($request->attributes->get('api_role') === 'student'
+            && $request->attributes->get('api_user_id') !== $id) {
+            return IfaResponse::fail('You may only access your own records.', null, $request, 403);
+        }
         try {
             $user = User::find($id);
             if (!$user) {
@@ -119,6 +227,10 @@ class UserController extends Controller
      */
     public function apiEnrollmentsByStudent(Request $request, string $id): JsonResponse
     {
+        if ($request->attributes->get('api_role') === 'student'
+            && $request->attributes->get('api_user_id') !== $id) {
+            return IfaResponse::fail('You may only access your own records.', null, $request, 403);
+        }
         try {
             $enrollments = CourseEnrollment::with(['course', 'classGroup'])
                 ->where('userId', $id)
@@ -145,6 +257,9 @@ class UserController extends Controller
      */
     public function apiEnrollmentsByCourse(Request $request, string $courseId): JsonResponse
     {
+        if ($request->attributes->get('api_role') === 'student') {
+            return IfaResponse::fail('Student rosters are restricted to staff.', null, $request, 403);
+        }
         try {
             $enrollments = CourseEnrollment::with(['student', 'classGroup'])
                 ->where('courseId', $courseId)
@@ -189,6 +304,9 @@ class UserController extends Controller
      */
     public function apiEnrollmentsByClassGroup(Request $request, string $groupId): JsonResponse
     {
+        if ($request->attributes->get('api_role') === 'student') {
+            return IfaResponse::fail('Student rosters are restricted to staff.', null, $request, 403);
+        }
         try {
             $enrollments = CourseEnrollment::with(['student', 'course'])
                 ->where('classGroupId', $groupId)
@@ -218,7 +336,7 @@ class UserController extends Controller
         try {
             $rows = CourseEnrollment::query()
                 ->selectRaw('courseId, COUNT(*) as total')
-                ->where('status', 'enrolled')
+                ->where('status', 'active')
                 ->groupBy('courseId')
                 ->get();
 

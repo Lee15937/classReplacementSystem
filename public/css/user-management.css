@@ -1,0 +1,24 @@
+/* @author Edison Wong Ka Wang (25WMR09826) - User & Enrollment Module */
+.user-module-filters {
+    align-items: flex-end;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+.user-module-filters > div { min-width: 150px; }
+.user-module-filters input,
+.user-module-filters select,
+.user-module-filters > .btn {
+    height: 40px;
+    box-sizing: border-box;
+}
+.user-module-filters > .btn {
+    min-width: 80px;
+    line-height: 1;
+    align-self: flex-end;
+    margin: 0;
+}
+.user-module-filters input[type="number"] { min-width: 150px; }
+@media (max-width: 600px) {
+    .user-module-filters > div { flex: 1 1 100%; }
+    .user-module-filters select { width: 100%; }
+}

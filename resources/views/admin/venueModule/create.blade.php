@@ -72,7 +72,8 @@
             <div class="form-group">
                 <label for="status">Availability Status <span class="req">*</span></label>
                 <select id="status" name="status" required>
-                    <option value="available" {{ old('status', 'available') === 'available' ? 'selected' : '' }}>Available</option>
+                    <option value="" disabled {{ old('status') ? '' : 'selected' }}>Select a status type</option>
+                    <option value="available" {{ old('status') === 'available' ? 'selected' : '' }}>Available</option>
                     <option value="maintenance" {{ old('status') === 'maintenance' ? 'selected' : '' }}>Maintenance</option>
                     <option value="inactive" {{ old('status') === 'inactive' ? 'selected' : '' }}>Unavailable</option>
                 </select>
@@ -86,6 +87,31 @@
             <div class="form-hint">Optional comma-separated list of room facilities.</div>
             @error('amenities') <div class="error-text">{{ $message }}</div> @enderror
         </div>
+
+        <div class="form-group" id="maintenanceReasonGroup" style="display:none;">
+            <label for="maintenanceReason">Maintenance Reason</label>
+            <textarea id="maintenanceReason" name="maintenanceReason" maxlength="500" rows="3" placeholder="Provide reason for maintenance if applicable">{{ old('maintenanceReason') }}</textarea>
+            <div class="form-hint">Optional explanation for maintenance status.</div>
+            @error('maintenanceReason') <div class="error-text">{{ $message }}</div> 
+            @enderror
+        </div>
+    
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const status = document.getElementById('status');
+                const reasonGroup = document.getElementById('maintenanceReasonGroup');
+                const reason = document.getElementById('maintenanceReason');
+
+                function updateMaintenanceReasonVisibility() {
+                    const isMaintenance = status.value === 'maintenance';
+                    reasonGroup.style.display = isMaintenance ? '' : 'none';
+                    reason.required = isMaintenance;
+                }
+            
+                status.addEventListener('change', updateMaintenanceReasonVisibility);
+                updateMaintenanceReasonVisibility();
+            });
+        </script>
 
         <div class="form-actions">
             <button type="submit" class="btn btn-crimson">Create Venue</button>

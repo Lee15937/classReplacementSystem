@@ -85,6 +85,37 @@
             @error('amenities') <div class="error-text">{{ $message }}</div> @enderror
         </div>
 
+                <div class="form-group" id="maintenanceReasonGroup" style="display:none;">
+            <label for="maintenanceReason">Maintenance Reason</label>
+            <textarea
+                id="maintenanceReason"
+                name="maintenanceReason"
+                maxlength="500"
+                rows="3"
+                placeholder="Explain why this venue is under maintenance"
+            >{{ old('maintenanceReason', $venue->maintenanceReason) }}</textarea>
+            <div class="form-hint">Optional explanation for maintenance status.</div>
+            @error('maintenanceReason') <div class="error-text">{{ $message }}</div> 
+            @enderror
+        </div>
+    
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const status = document.getElementById('status');
+                const reasonGroup = document.getElementById('maintenanceReasonGroup');
+                const reason = document.getElementById('maintenanceReason');
+
+                function updateMaintenanceReasonVisibility() {
+                    const isMaintenance = status.value === 'maintenance';
+                    reasonGroup.style.display = isMaintenance ? '' : 'none';
+                    reason.required = isMaintenance;
+                }
+            
+                status.addEventListener('change', updateMaintenanceReasonVisibility);
+                updateMaintenanceReasonVisibility();
+            });
+        </script>
+
         <div class="form-actions">
             <button type="submit" class="btn btn-primary">Save Changes</button>
             <a href="{{ route('admin.venues.index') }}" class="btn btn-secondary">Cancel</a>

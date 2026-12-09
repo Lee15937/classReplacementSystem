@@ -69,7 +69,7 @@ git status
 git add .
 git commit -m "Module X: describe what you implemented"
 
-# 3. Push to YOUR OWN branch (NOT main!)
+# 3. Push to YOUR OWN branch (NOT main!)z
 git push origin <your-branch-name>
 ```
 4. Open `https://github.com/Lee15937/classReplacementSystem` → click **"Compare & pull request"** → set base branch to `main` → write a short summary of what you added → click **"Create pull request"**.

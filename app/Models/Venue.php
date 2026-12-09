@@ -30,6 +30,7 @@ class Venue extends Model
         'capacity',
         'amenities',
         'status',
+        'maintenanceReason',
     ];
 
     public function allocations(): HasMany

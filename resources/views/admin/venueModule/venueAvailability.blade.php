@@ -81,11 +81,15 @@
                                     ? $venueRow[$slotKey]
                                     : ($venueRow[$slot['start']] ?? false);
                             @endphp
-                            <td style="text-align:center;">
-                                @if($isAvailable)
+                            <td style="text-align:center;"> 
+                                @if($venue->status === 'maintenance')
+                                    <span class="badge badge-inactive">Maintenance</span>
+                                @elseif($venue->status === 'inactive')
+                                    <span class="badge badge-inactive">Unavailable</span>
+                                @elseif($isAvailable)
                                     <span class="badge badge-active">Available</span>
                                 @else
-                                    <span class="badge badge-inactive">Unavailable</span>
+                                    <span class="badge badge-inactive">Occupied</span>
                                 @endif
                             </td>
                         @endforeach
