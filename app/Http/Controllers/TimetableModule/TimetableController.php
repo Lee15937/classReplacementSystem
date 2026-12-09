@@ -290,9 +290,12 @@ class TimetableController extends Controller
             'lecturerId' => ['required', 'string', 'max:20', 'exists:users,userId'],
             'venueId' => ['required', 'string', 'max:20', 'exists:venues,venueId'],
             'dayOfWeek' => ['required', Rule::in($this->days())],
-            'startTime' => ['required', 'date_format:H:i'],
-            'endTime' => ['required', 'date_format:H:i', 'after:startTime'],
+            'startTime' => ['required', 'date_format:H:i', 'regex:/^(?:0[89]|1[0-9]|2[01]):(?:00|30)$/'],
+            'endTime' => ['required', 'date_format:H:i', 'after:startTime', 'regex:/^(?:(?:0[89]|1[0-9]|2[01]):(?:00|30)|22:00)$/', 'before_or_equal:22:00'],
             'sessionType' => ['required', Rule::in(['Lecture', 'Practical', 'Tutorial'])],
+        ], [
+            'startTime.regex' => 'Start time must be between 8:00 AM and 9:30 PM in 30-minute intervals.',
+            'endTime.regex' => 'End time must use 30-minute intervals and be no later than 10:00 PM.',
         ]);
     }
 

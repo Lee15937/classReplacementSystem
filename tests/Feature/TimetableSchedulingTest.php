@@ -55,6 +55,21 @@ class TimetableSchedulingTest extends TestCase
         ]);
     }
 
+    public function test_timetable_times_must_use_half_hour_intervals_within_daily_bounds(): void
+    {
+        foreach ([
+            [['startTime' => '09:01'], 'startTime'],
+            [['startTime' => '07:30'], 'startTime'],
+            [['endTime' => '10:01'], 'endTime'],
+            [['endTime' => '22:30'], 'endTime'],
+        ] as [$overrides, $errorField]) {
+            $this->actingAs($this->admin)->from('/admin/timetables/create')
+                ->post('/admin/timetables', $this->slotData($overrides))
+                ->assertRedirect('/admin/timetables/create')
+                ->assertSessionHasErrors($errorField);
+        }
+    }
+
     public function test_admin_group_and_timetable_forms_render(): void
     {
         $this->actingAs($this->admin)->get('/admin/timetables/class-groups/create')
