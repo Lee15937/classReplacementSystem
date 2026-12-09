@@ -44,7 +44,7 @@ Pick **your assigned branch name** below:
 # Always pull the latest main first, then switch to your own branch
 git checkout main
 git pull origin main
-git checkout -b <your-branch-name>
+git checkout -b module-4-venues
 ```
 
 ### Step C — Where to Put Your Files (Zero Merge Conflicts)

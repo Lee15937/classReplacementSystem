@@ -23,6 +23,7 @@ return new class extends Migration
             $table->unsignedSmallInteger('capacity')->default(40);
             $table->text('amenities')->nullable();
             $table->enum('status', ['available', 'maintenance', 'inactive'])->default('available');
+            $table->string('maintenanceReason', 500)->nullable(); // Added here
             $table->timestamps();
         });
     }

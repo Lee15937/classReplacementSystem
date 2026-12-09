@@ -87,8 +87,13 @@ class VenueController extends Controller
             'block' => ['required', 'string', 'max:30'],
             'capacity' => ['required', 'integer', 'min:1', 'max:65535'],
             'amenities' => ['nullable', 'string'],
-            'status' => ['required', Rule::in(['available', 'maintenance', 'inactive'])],
+            'status' => ['required', Rule::in(['available','booked', 'maintenance', 'inactive'])],
+            'maintenanceReason' => ['nullable', 'required_if:status,maintenance', 'string', 'max:500'],
         ]);
+
+        $validated['maintenanceReason'] = $validated['status'] === 'maintenance'
+        ? $validated['maintenanceReason']
+        : null;
 
         $venue = DB::transaction(function () use ($validated): Venue {
             $validated['venueId'] = $this->generateNextVenueId();
@@ -132,9 +137,14 @@ class VenueController extends Controller
             'venueType' => ['required', Rule::in(['Lecture Hall', 'Computer Lab', 'Tutorial Room'])],
             'block' => ['required', 'string', 'max:30'],
             'capacity' => ['required', 'integer', 'min:1'],
-            'status' => ['required', Rule::in(['available', 'maintenance', 'inactive'])],
+            'status' => ['required', Rule::in(['available','booked', 'maintenance', 'inactive'])],
             'amenities' => ['nullable', 'string'],
+            'maintenanceReason' => ['nullable', 'required_if:status,maintenance', 'string', 'max:500'],
         ]);
+
+        $validated['maintenanceReason'] = $validated['status'] === 'maintenance'
+        ? $validated['maintenanceReason']
+        : null;
 
         $venue->update($validated);
 
@@ -156,6 +166,23 @@ class VenueController extends Controller
             return redirect()
                 ->route('admin.venues.index')
                 ->with('error', "Cannot delete venue {$venue->venueId} ({$venue->venueCode}) because it has existing allocations.");
+        }
+
+        $isMaintenanceOrUnavailable = in_array(
+            $venue->status,
+            ['maintenance', 'inactive'],
+            true
+        );
+
+        $hasAllocations = $venue->allocations()->exists();
+
+        if ($isMaintenanceOrUnavailable || $hasAllocations) {
+        return redirect()
+            ->route('admin.venues.index')
+            ->with(
+                'error',
+                "Cannot delete {$venue->venueCode}: maintenance, unavailable, or allocated venues cannot be deleted."
+            );
         }
 
         $venueCode = $venue->venueCode;

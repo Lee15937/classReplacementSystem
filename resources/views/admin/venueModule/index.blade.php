@@ -50,6 +50,7 @@
                     <th>Capacity</th>
                     <th>Amenities</th>
                     <th>Status</th>
+                    <th>Maintenance Reason</th>
                     <th>Actions</th>
                 </tr>
             </thead>
@@ -63,10 +64,17 @@
                         <td>{{ $venue->capacity }}</td>
                         <td>{{ $venue->amenities ?: '—' }}</td>
                         <td><span class="badge {{ $venue->status === 'available' ? 'badge-active' : 'badge-inactive' }}">{{ ucfirst($venue->status) }}</span></td>
+                        <td>{{ $venue->status === 'maintenance' ? $venue->maintenanceReason : '—' }}</td>
                         <td>
                             <div class="actions-cell">
                                 <a href="{{ route('admin.venues.edit', $venue->venueId) }}" class="btn btn-primary btn-sm">Edit</a>
-                                <form method="POST" action="{{ route('admin.venues.destroy', $venue->venueId) }}" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete venue {{ $venue->venueCode }}?');">
+                                <form
+                                    method="POST"
+                                    action="{{ route('admin.venues.destroy', $venue->venueId) }}"
+                                    style="display:inline;"
+                                    data-confirm-delete
+                                    data-venue-code="{{ $venue->venueCode }}"
+                                >
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-crimson btn-sm">Delete</button>
@@ -75,7 +83,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="8" style="text-align:center;">No venues found.</td></tr>
+                    <tr><td colspan="9" style="text-align:center;">No venues found.</td></tr>
                 @endforelse
             </tbody>
         </table>
@@ -107,4 +115,74 @@
         </table>
     </div>
 </div>
+<dialog id="deleteVenueDialog" aria-labelledby="deleteVenueTitle">
+    <h2 id="deleteVenueTitle">Delete venue?</h2>
+    <p id="deleteVenueMessage"></p>
+    <div class="delete-dialog-actions">
+        <button type="button" class="btn btn-secondary" id="cancelVenueDelete">Cancel</button>
+        <button type="button" class="btn btn-crimson" id="confirmVenueDelete">Delete venue</button>
+    </div>
+</dialog>
+
+<style>
+    #deleteVenueDialog {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        margin: 0;
+        width: min(420px, calc(100% - 32px));
+        border: 0;
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: 0 20px 60px rgb(15 23 42 / 25%);
+    }
+
+    #deleteVenueDialog::backdrop {
+        background: rgb(15 23 42 / 48%);
+    }
+
+    .delete-dialog-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 24px;
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const dialog = document.getElementById('deleteVenueDialog');
+        const message = document.getElementById('deleteVenueMessage');
+        const cancelButton = document.getElementById('cancelVenueDelete');
+        const confirmButton = document.getElementById('confirmVenueDelete');
+        let pendingForm = null;
+
+        document.querySelectorAll('[data-confirm-delete]').forEach(function (form) {
+            form.addEventListener('submit', function (event) {
+                event.preventDefault();
+                pendingForm = form;
+                message.textContent = 'Are you sure you want to delete venue '
+                    + form.dataset.venueCode + '?';
+                dialog.showModal();
+                cancelButton.focus();
+            });
+        });
+
+        cancelButton.addEventListener('click', function () {
+            pendingForm = null;
+            dialog.close();
+        });
+
+        confirmButton.addEventListener('click', function () {
+            if (pendingForm) {
+                HTMLFormElement.prototype.submit.call(pendingForm);
+            }
+        });
+
+        dialog.addEventListener('close', function () {
+            pendingForm = null;
+        });
+    });
+</script>
 @endsection
