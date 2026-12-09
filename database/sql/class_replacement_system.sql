@@ -741,6 +741,7 @@ CREATE TABLE `venues` (
   `capacity` smallint(5) unsigned NOT NULL DEFAULT 40,
   `amenities` text DEFAULT NULL,
   `status` enum('available','maintenance','inactive') NOT NULL DEFAULT 'available',
+  `maintenanceReason` VARCHAR(500) DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`venueId`),
