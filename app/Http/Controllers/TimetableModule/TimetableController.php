@@ -284,7 +284,7 @@ class TimetableController extends Controller
 
     private function validatedTimetable(Request $request): array
     {
-        return $request->validate([
+        $data = $request->validate([
             'courseSubjectId' => ['required', 'string', 'max:20', 'exists:course_subjects,courseSubjectId'],
             'classGroupId' => ['required', 'string', 'max:20', 'exists:class_groups,classGroupId'],
             'lecturerId' => ['required', 'string', 'max:20', 'exists:users,userId'],
@@ -297,6 +297,14 @@ class TimetableController extends Controller
             'startTime.regex' => 'Start time must be between 8:00 AM and 9:30 PM in 30-minute intervals.',
             'endTime.regex' => 'End time must use 30-minute intervals and be no later than 10:00 PM.',
         ]);
+
+        $startMinutes = ((int) substr($data['startTime'], 0, 2) * 60) + (int) substr($data['startTime'], 3, 2);
+        $endMinutes = ((int) substr($data['endTime'], 0, 2) * 60) + (int) substr($data['endTime'], 3, 2);
+        if ($endMinutes - $startMinutes > 120) {
+            throw ValidationException::withMessages(['endTime' => 'A class cannot be longer than 2 hours.']);
+        }
+
+        return $data;
     }
 
     private function assertActiveCourse(string $courseId): void

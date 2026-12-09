@@ -34,6 +34,8 @@
 (() => {
     const group = document.getElementById('classGroupId');
     const subject = document.getElementById('courseSubjectId');
+    const startTime = document.getElementById('startTime');
+    const endTime = document.getElementById('endTime');
     const filter = () => {
         const courseId = group.selectedOptions[0]?.dataset.course;
         for (const option of [...subject.options].slice(1)) {
@@ -45,6 +47,17 @@
     };
     group.addEventListener('change', filter);
     filter();
+
+    const filterEndTimes = () => {
+        const startMinutes = startTime.value ? (Number(startTime.value.slice(0, 2)) * 60) + Number(startTime.value.slice(3, 5)) : null;
+        for (const option of [...endTime.options].slice(1)) {
+            const endMinutes = (Number(option.value.slice(0, 2)) * 60) + Number(option.value.slice(3, 5));
+            option.disabled = startMinutes !== null && (endMinutes - startMinutes < 30 || endMinutes - startMinutes > 120);
+        }
+        if (endTime.selectedOptions[0]?.disabled) endTime.value = '';
+    };
+    startTime.addEventListener('change', filterEndTimes);
+    filterEndTimes();
 })();
 </script>
 @endsection

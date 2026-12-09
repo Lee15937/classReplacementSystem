@@ -64,12 +64,22 @@ class TimetableSchedulingTest extends TestCase
             [['endTime' => '10:01'], 'endTime'],
             [['endTime' => '07:59'], 'endTime'],
             [['endTime' => '22:30'], 'endTime'],
+            [['startTime' => '09:00', 'endTime' => '11:30'], 'endTime'],
         ] as [$overrides, $errorField]) {
             $this->actingAs($this->admin)->from('/admin/timetables/create')
                 ->post('/admin/timetables', $this->slotData($overrides))
                 ->assertRedirect('/admin/timetables/create')
                 ->assertSessionHasErrors($errorField);
         }
+    }
+
+    public function test_a_class_can_be_scheduled_for_exactly_two_hours(): void
+    {
+        $this->actingAs($this->admin)->post('/admin/timetables', $this->slotData([
+            'startTime' => '09:00', 'endTime' => '11:00',
+        ]))->assertRedirect(route('admin.timetables.index'));
+
+        $this->assertDatabaseHas('timetables', ['timetableId' => 'T0001', 'startTime' => '09:00', 'endTime' => '11:00']);
     }
 
     public function test_admin_group_and_timetable_forms_render(): void
