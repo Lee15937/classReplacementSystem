@@ -67,10 +67,10 @@ git status
 
 # 2. Stage and commit your module changes
 git add .
-git commit -m "Module X: describe what you implemented"
+git commit -m "Module 4 — Venue & Allocation"
 
 # 3. Push to YOUR OWN branch (NOT main!)
-git push origin <your-branch-name>
+git push origin module-4-venues
 ```
 4. Open `https://github.com/Lee15937/classReplacementSystem` → click **"Compare & pull request"** → set base branch to `main` → write a short summary of what you added → click **"Create pull request"**.
 5. Notify the team chat so we can review, test (`php artisan test`), and merge into `main`.
