@@ -18,11 +18,11 @@
             <div class="form-group"><label for="startTime">Start time <span class="req">*</span></label><input id="startTime" name="startTime" type="time" required value="{{ old('startTime', $slot->startTime ? substr($slot->startTime, 0, 5) : '') }}"></div>
             <div class="form-group"><label for="endTime">End time <span class="req">*</span></label><input id="endTime" name="endTime" type="time" required value="{{ old('endTime', $slot->endTime ? substr($slot->endTime, 0, 5) : '') }}"></div>
         </div>
-        @if($errors->any())<div class="alert alert-danger"><div><strong>The slot could not be saved:</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div></div>@endif
+        @if($errors->any())<div class="alert alert-danger"><div><strong>The slot could not be saved:</strong><ul class="alert-list">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div></div>@endif
         <div style="display:flex;gap:8px;"><button class="btn btn-primary" type="submit">{{ $slot->exists ? 'Save Changes' : 'Schedule Class' }}</button><a class="btn btn-secondary" href="{{ route('admin.timetables.index') }}">Cancel</a></div>
     </form>
     @if($slot->exists)
-        <form method="post" action="{{ route('admin.timetables.destroy', $slot->timetableId) }}" style="margin-top:12px;" onsubmit="return confirm('Delete this timetable slot? Replacement requests cannot be deleted this way.');">
+        <form method="post" action="{{ route('admin.timetables.destroy', $slot->timetableId) }}" style="margin-top:12px;" data-confirm-title="Delete timetable slot" data-confirm-message="Delete timetable slot {{ $slot->timetableId }}? Replacement requests linked to it must be resolved separately.">
             @csrf @method('delete')
             <button class="btn btn-danger" type="submit">Delete Timetable Slot</button>
         </form>

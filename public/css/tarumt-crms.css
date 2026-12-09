@@ -922,6 +922,40 @@ code {
 .alert-warning { background: var(--ant-warning-bg); border-color: var(--ant-warning-border); color: var(--text-primary); }
 .alert-info { background: var(--ant-primary-bg); border-color: var(--ant-primary-border); color: var(--text-primary); }
 
+.alert-list {
+    list-style: none;
+    margin: 6px 0 0;
+    padding: 0;
+}
+
+.alert-list li + li { margin-top: 4px; }
+
+.confirm-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: rgba(15, 23, 42, 0.48);
+}
+
+.confirm-overlay[hidden] { display: none !important; }
+
+.confirm-dialog {
+    width: min(100%, 440px);
+    padding: 24px;
+    border: 1px solid var(--border-control);
+    border-radius: 12px;
+    background: #fff;
+    color: var(--text-primary);
+    box-shadow: 0 16px 48px rgba(15, 23, 42, 0.24);
+}
+
+.confirm-dialog h2 { margin: 0 0 10px; font-size: 18px; }
+.confirm-dialog p { margin: 0; color: var(--text-secondary); line-height: 1.55; }
+.confirm-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 24px; }
+
 .ifa-bar {
     display: flex;
     align-items: center;

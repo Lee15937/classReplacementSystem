@@ -36,11 +36,11 @@
             </table></div>
         </div>
 
-        @if($errors->any())<div class="alert alert-danger"><div><strong>Please fix these fields:</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div></div>@endif
+        @if($errors->any())<div class="alert alert-danger"><div><strong>Please fix these fields:</strong><ul class="alert-list">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div></div>@endif
         <div style="display:flex;gap:8px;"><button class="btn btn-primary" type="submit">{{ $group->exists ? 'Save Changes' : 'Create Group' }}</button><a class="btn btn-secondary" href="{{ route('admin.timetables.index') }}">Cancel</a></div>
     </form>
     @if($group->exists)
-        <form method="post" action="{{ route('admin.timetables.groups.destroy', $group->classGroupId) }}" style="margin-top:12px;" onsubmit="return confirm('Delete this class group? Its student enrollments will be kept but unassigned.');">
+        <form method="post" action="{{ route('admin.timetables.groups.destroy', $group->classGroupId) }}" style="margin-top:12px;" data-confirm-title="Delete class group" data-confirm-message="Delete class group {{ $group->classGroupId }}? Its student enrollments will be kept but unassigned.">
             @csrf @method('delete')
             <button class="btn btn-danger" type="submit">Delete Class Group</button>
         </form>

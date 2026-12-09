@@ -208,6 +208,17 @@
     </div>
 </div>
 
+<div class="confirm-overlay" id="confirmOverlay" hidden>
+    <section class="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+        <h2 id="confirmTitle">Confirm action</h2>
+        <p id="confirmMessage"></p>
+        <div class="confirm-actions">
+            <button class="btn btn-secondary" type="button" id="confirmCancel">Cancel</button>
+            <button class="btn btn-danger" type="button" id="confirmAccept">Delete</button>
+        </div>
+    </section>
+</div>
+
 <script>
 function toggleSidebar(open) {
     var sb = document.getElementById('appSidebar');
@@ -223,6 +234,56 @@ function toggleDesktopCollapse() {
         sb.classList.toggle('collapsed');
     }
 }
+
+(() => {
+    const overlay = document.getElementById('confirmOverlay');
+    if (!overlay) return;
+    const title = document.getElementById('confirmTitle');
+    const message = document.getElementById('confirmMessage');
+    const cancel = document.getElementById('confirmCancel');
+    const accept = document.getElementById('confirmAccept');
+    let pendingForm = null;
+    let previousFocus = null;
+
+    const close = () => {
+        overlay.hidden = true;
+        document.body.style.overflow = '';
+        pendingForm = null;
+        previousFocus?.focus();
+    };
+
+    document.addEventListener('submit', event => {
+        const form = event.target.closest('form[data-confirm-title]');
+        if (!form) return;
+        if (form.dataset.confirmed === 'true') {
+            delete form.dataset.confirmed;
+            return;
+        }
+        event.preventDefault();
+        pendingForm = form;
+        previousFocus = document.activeElement;
+        title.textContent = form.dataset.confirmTitle;
+        message.textContent = form.dataset.confirmMessage;
+        overlay.hidden = false;
+        document.body.style.overflow = 'hidden';
+        cancel.focus();
+    });
+
+    cancel.addEventListener('click', close);
+    accept.addEventListener('click', () => {
+        if (!pendingForm) return close();
+        const form = pendingForm;
+        overlay.hidden = true;
+        document.body.style.overflow = '';
+        pendingForm = null;
+        form.dataset.confirmed = 'true';
+        form.requestSubmit();
+    });
+    overlay.addEventListener('click', event => { if (event.target === overlay) close(); });
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && !overlay.hidden) close();
+    });
+})();
 </script>
 @else
     @yield('content')

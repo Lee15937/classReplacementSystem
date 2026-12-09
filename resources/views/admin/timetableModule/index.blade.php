@@ -11,9 +11,6 @@
 @endsection
 
 @section('content')
-@if(session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif
-@if(session('error'))<div class="alert alert-danger">{{ session('error') }}</div>@endif
-
 <section class="card">
     <div class="card-header">
         <div><div class="card-title">Class Groups</div><div class="card-subtitle">Groups connect academic enrollments to recurring classes.</div></div>
