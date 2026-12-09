@@ -146,6 +146,22 @@ class VenueController extends Controller
         ? $validated['maintenanceReason']
         : null;
 
+        $isBeingMadeUnavailable = in_array(
+            $validated['status'],
+            ['maintenance', 'inactive'],
+            true
+        );
+
+        $hasUpcomingLockedAllocation = $venue->allocations()
+            ->where('status', 'locked')
+            ->whereDate('allocationDate', '>=', now()->toDateString())
+            ->exists();
+
+        if ($isBeingMadeUnavailable && $hasUpcomingLockedAllocation) {
+            throw ValidationException::withMessages([
+            'status' => 'This venue has a locked booking today or in the future. Release or reschedule the booking before changing its status.',
+            ]);
+        }
         $venue->update($validated);
 
         return redirect()
