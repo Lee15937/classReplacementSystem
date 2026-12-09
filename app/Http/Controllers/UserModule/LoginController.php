@@ -1,13 +1,9 @@
 <?php
 /**
- * Controller: LoginController (Starter Auth Implementation for System Access)
+ * Controller: LoginController (Session Authentication and Account Lockout)
  *
  * Provides working session-based authentication (with session regeneration on login
  * and failed-attempt lockout basics) so all team modules can run behind auth + RBAC.
- *
- * TODO (Edison Wong Ka Wang - 25WMR09826):
- * - Integrate Factory Method Pattern (UserAccountFactory) for role-specific post-login privileges.
- * - Extend with Password Reset Confirmation workflow and full User Analytics dashboard.
  *
  * @author Edison Wong Ka Wang (25WMR09826) - User Identity & Course Enrollment Module
  * @coauthor Ko Soon Lee (25WMR12907) - Starter login scaffolding for module testing
@@ -31,12 +27,19 @@ class LoginController extends Controller
 
     public function login(Request $request): RedirectResponse
     {
+        if (is_string($request->input('email'))) {
+            $request->merge(['email' => strtolower(trim($request->input('email')))]);
+        }
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
         ]);
 
         $user = User::where('email', $credentials['email'])->first();
+
+        if ($user && $user->locked_until && now()->greaterThanOrEqualTo($user->locked_until)) {
+            $user->update(['failed_login_attempts' => 0, 'locked_until' => null]);
+        }
 
         if ($user && $user->locked_until && now()->lessThan($user->locked_until)) {
             return back()
@@ -50,7 +53,7 @@ class LoginController extends Controller
                 ->with('error', 'This account is inactive. Please contact the TAR UMT Academic Office.');
         }
 
-        if (Auth::attempt($credentials)) {
+        if (Auth::attempt($credentials, $request->boolean('remember'))) {
             // Security Defense: Regenerate session ID to prevent Session Fixation
             $request->session()->regenerate();
 

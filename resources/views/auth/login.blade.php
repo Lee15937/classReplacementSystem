@@ -48,16 +48,17 @@
                     <button type="button" class="eye-toggle-btn" onclick="togglePasswordVisibility()" aria-label="Toggle password visibility">
                         <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                     </button>
+
                 </div>
                 @error('password') <div class="error-text">{{ $message }}</div> @enderror
             </div>
 
             <div class="ant-login-row">
                 <label class="ant-checkbox-label">
-                    <input type="checkbox" name="remember">
+                    <input type="checkbox" name="remember" value="1">
                     <span>Remember me</span>
                 </label>
-                <a href="#" onclick="alert('Password reset workflow will be connected by Module 1 (Edison Wong).'); return false;">Forgot password?</a>
+                <a href="{{ route('password.request') }}">Forgot password?</a>
             </div>
 
             <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">Sign In</button>

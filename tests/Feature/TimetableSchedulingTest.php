@@ -103,6 +103,8 @@ class TimetableSchedulingTest extends TestCase
         $this->actingAs($lecturer)->get('/lecturer/timetable')->assertOk()
             ->assertSee('1 hours 30 minutes per week')->assertSee('RSD3S2G1');
 
+        // Start a separate browser session when changing authenticated identities.
+        $this->flushSession();
         $student = User::findOrFail('U0005');
         $this->actingAs($student)->get('/student/timetable')->assertOk()
             ->assertSee('RSD3S2G1')->assertSee('Monday')->assertSee('09:00');

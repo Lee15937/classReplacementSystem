@@ -42,7 +42,7 @@
     <div class="card-header">
         <div>
             <div class="card-title">My Enrolled Programmes &amp; Assigned Class Groups</div>
-            <div class="card-subtitle">Used by the Timetable &amp; Replacement modules for student clash verification</div>
+            <div class="card-subtitle">Your academic programmes, class groups and enrollment status</div>
         </div>
     </div>
     <div class="table-wrap">
@@ -74,7 +74,7 @@
                             @endif
                         </td>
                         <td>Year {{ $enr->year }}, Sem {{ $enr->semester }}</td>
-                        <td><span class="badge badge-active">{{ ucfirst($enr->status) }}</span></td>
+                        <td><span class="badge {{ $enr->status === 'active' ? 'badge-active' : 'badge-inactive' }}">{{ ucfirst($enr->status) }}</span></td>
                     </tr>
                 @empty
                     <tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:24px;">No course enrollments found.</td></tr>
@@ -82,5 +82,45 @@
             </tbody>
         </table>
     </div>
+</div>
+<div class="card" style="margin-top:24px;">
+    <div class="card-header">
+        <div><div class="card-title">My Profile</div><div class="card-subtitle">Keep your name and contact details up to date. Contact the academic office for academic or account-status changes.</div></div>
+
+    </div>
+    <div class="form-grid">
+        <div><strong>Full name</strong><p>{{ $user->name }}</p></div>
+        <div><strong>Email</strong><p>{{ $user->email }}</p></div>
+        <div><strong>Phone</strong><p>{{ $user->phone ?: 'Not provided' }}</p></div>
+        <div><strong>Department</strong><p>{{ $user->department ?: 'Not provided' }}</p></div>
+        <div><strong>Account status</strong><p>{{ ucfirst($user->status) }}</p></div>
+    </div>
+</div>
+<div class="card" style="margin-top:24px;">
+    <div class="card-header">
+        <div><div class="card-title">My Replacement Appeals</div><div class="card-subtitle">Track the latest decisions on your submitted appeals.</div></div>
+        <a class="btn btn-secondary" href="{{ route('student.appeals.index') }}">Manage Appeals</a>
+    </div>
+    @if(!$appealSummary['available'])
+        <div class="alert alert-warning" role="status">Appeal information is temporarily unavailable. Please try again later.</div>
+    @else
+        <p class="form-hint">{{ count($appealSummary['appeals']) }} appeals · {{ collect($appealSummary['appeals'])->where('status', 'pending')->count() }} pending</p>
+        <div class="table-wrap"><table>
+            <thead><tr><th>Appeal ID</th><th>Replacement</th><th>Replacement date</th><th>Status</th></tr></thead>
+            <tbody>
+            @forelse(array_slice($appealSummary['appeals'], 0, 5) as $appeal)
+                <tr>
+                    <td>{{ $appeal['appealId'] }}</td>
+                    <td>{{ $appeal['replacementId'] ?? '-' }}</td>
+                    <td>{{ substr($appeal['replacement']['replacementDate'] ?? '-', 0, 10) }}</td>
+                    <td><span class="badge {{ $appeal['status'] === 'approved' ? 'badge-active' : ($appeal['status'] === 'rejected' ? 'badge-inactive' : 'badge-info') }}">{{ ucfirst($appeal['status']) }}</span></td>
+                </tr>
+            @empty
+                <tr><td colspan="4">You have not submitted any appeals.</td></tr>
+            @endforelse
+            </tbody>
+        </table></div>
+        @if(count($appealSummary['appeals']) > 5)<p class="form-hint">Showing the five most recent appeals. Select Manage Appeals to see all.</p>@endif
+    @endif
 </div>
 @endsection

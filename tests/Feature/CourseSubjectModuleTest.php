@@ -243,7 +243,9 @@ class CourseSubjectModuleTest extends TestCase
         $this->actingAs($admin)->get('/admin/timetables')->assertStatus(200);
         $this->actingAs($admin)->get('/admin/venues')->assertStatus(200);
         $this->actingAs($admin)->get('/admin/appeals')->assertStatus(200);
+        $this->flushSession();
         $this->actingAs($lecturer)->get('/lecturer/dashboard')->assertStatus(200)->assertSee($lecturer->name);
+        $this->flushSession();
         $this->actingAs($student)->get('/student/dashboard')->assertStatus(200)->assertSee($student->name);
     }
 }

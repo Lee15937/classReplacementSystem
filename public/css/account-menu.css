@@ -1,0 +1,18 @@
+/* @author Edison Wong Ka Wang (25WMR09826) - Shared account dropdown */
+.account-menu { position:relative; }
+.account-menu-trigger { cursor:pointer; list-style:none; border-radius:6px; padding:6px 8px; }
+.account-menu-trigger::-webkit-details-marker { display:none; }
+.account-menu-trigger:hover, .account-menu[open] .account-menu-trigger { background:#f0f5ff; }
+.account-menu-trigger:focus-visible { outline:2px solid #1677ff; outline-offset:3px; }
+.account-menu-chevron { flex-shrink:0; transition:transform .15s; }
+.account-menu[open] .account-menu-chevron { transform:rotate(180deg); }
+.account-menu-panel { position:absolute; top:calc(100% + 8px); right:0; z-index:100; width:240px; max-width:calc(100vw - 24px); border:1px solid #e8e8e8; border-radius:8px; background:#fff; box-shadow:0 6px 24px rgba(0,0,0,.12); padding:6px; }
+.account-menu-identity { display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-bottom:1px solid #f0f0f0;margin-bottom:4px;overflow-wrap:anywhere; }
+.account-menu-identity strong { font-size:13px;color:#1f1f1f; }
+.account-menu-identity span { color:#737373;font-size:12px; }
+.account-menu-item { display:block;width:100%;box-sizing:border-box;text-align:left;padding:10px 12px;border:0;border-radius:5px;background:transparent;color:#262626;font:inherit;font-size:13px;text-decoration:none;cursor:pointer; }
+.account-menu-item:hover, .account-menu-item:focus-visible { background:#e6f4ff;color:#1677ff;outline:none; }
+.account-menu-logout { margin:4px 0 0;padding:4px 0 0;border-top:1px solid #f0f0f0; }
+.account-menu-signout { color:#cf1322; }
+.account-menu-signout:hover, .account-menu-signout:focus-visible { color:#cf1322;background:#fff1f0; }
+@media(max-width:600px) { .account-menu-trigger .user-name, .account-menu-trigger .role-pill { display:none; } }
