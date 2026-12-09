@@ -71,7 +71,7 @@ class UserSeeder extends Seeder
             [
                 'userId' => 'U0005',
                 'name' => 'Ko Soon Lee',
-                'email' => 'kosl@student.tarumt.edu.my',
+                'email' => 'kosl-wm23@student.tarumt.edu.my',
                 'password' => $password,
                 'role' => 'student',
                 'phone' => '011-22334455',

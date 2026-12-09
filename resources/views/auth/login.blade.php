@@ -67,9 +67,9 @@
         <div class="ant-divider">Quick Demo Login</div>
 
         <div class="demo-pills">
-            <button type="button" class="demo-pill-btn" onclick="fillDemo('admin@tarumt.edu.my', 'Admin')">Admin</button>
-            <button type="button" class="demo-pill-btn" onclick="fillDemo('tanml@tarumt.edu.my', 'Lecturer')">Lecturer</button>
-            <button type="button" class="demo-pill-btn" onclick="fillDemo('kosl@student.tarumt.edu.my', 'Student')">Student</button>
+            <button type="button" class="demo-pill-btn" onclick="fillDemo(@js($demoEmails['admin'] ?? 'admin@tarumt.edu.my'), 'Admin')">Admin</button>
+            <button type="button" class="demo-pill-btn" onclick="fillDemo(@js($demoEmails['lecturer'] ?? 'tanml@tarumt.edu.my'), 'Lecturer')">Lecturer</button>
+            <button type="button" class="demo-pill-btn" onclick="fillDemo(@js($demoEmails['student'] ?? 'kosl-wm23@student.tarumt.edu.my'), 'Student')">Student</button>
         </div>
 
         <div id="demoNotice" class="alert alert-info" style="display:none;margin-top:14px;margin-bottom:0;padding:8px 12px;font-size:12px;"></div>

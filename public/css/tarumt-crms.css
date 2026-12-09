@@ -1003,8 +1003,9 @@ code {
     pointer-events: none;
 }
 
-.search-input-wrap input {
-    padding-left: 32px;
+.search-input-wrap input[type="text"],
+.search-input-wrap input[type="search"] {
+    padding-left: 34px;
 }
 
 .search-bar select {

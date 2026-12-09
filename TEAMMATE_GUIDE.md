@@ -105,7 +105,7 @@ git push origin <your-branch-name>
 | Admin | `U0001` | `admin@tarumt.edu.my` |
 | Lecturer | `U0002` | `tanml@tarumt.edu.my` |
 | Lecturer | `U0003` | `chongks@tarumt.edu.my` |
-| Student | `U0005` | `kosl@student.tarumt.edu.my` |
+| Student | `U0005` | `kosl-wm23@student.tarumt.edu.my` |
 | Student | `U0006` | `edisonwkw@student.tarumt.edu.my` |
 
 ---

@@ -97,7 +97,7 @@ Route::prefix('admin')
                     'activeCourses' => Course::where('status', 'active')->count(),
                     'subjects' => Subject::count(),
                     'courseSubjects' => CourseSubject::count(),
-                    'enrollments' => CourseEnrollment::where('status', 'enrolled')->count(),
+                    'enrollments' => CourseEnrollment::whereIn('status', ['active', 'enrolled'])->count(),
                     'timetables' => Timetable::count(),
                 ],
                 'facultyBreakdown' => $facultyBreakdown,

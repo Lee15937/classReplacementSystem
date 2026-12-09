@@ -22,7 +22,32 @@ class LoginController extends Controller
 {
     public function showLoginForm(): View
     {
-        return view('auth.login');
+        $demoEmails = [
+            'admin' => 'admin@tarumt.edu.my',
+            'lecturer' => 'tanml@tarumt.edu.my',
+            'student' => 'kosl-wm23@student.tarumt.edu.my',
+        ];
+
+        try {
+            $users = User::whereIn('userId', ['U0001', 'U0002', 'U0005'])
+                ->pluck('email', 'userId');
+
+            if ($users->has('U0001')) {
+                $demoEmails['admin'] = $users->get('U0001');
+            }
+            if ($users->has('U0002')) {
+                $demoEmails['lecturer'] = $users->get('U0002');
+            }
+            if ($users->has('U0005')) {
+                $demoEmails['student'] = $users->get('U0005');
+            }
+        } catch (\Throwable $e) {
+            // Fall back to default seeded demo emails if database is temporarily unavailable.
+        }
+
+        return view('auth.login', [
+            'demoEmails' => $demoEmails,
+        ]);
     }
 
     public function login(Request $request): RedirectResponse
