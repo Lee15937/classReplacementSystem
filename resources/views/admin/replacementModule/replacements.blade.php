@@ -45,11 +45,11 @@
                                     @csrf
                                     @method('PUT')
                                     <label style="display:flex;align-items:center;gap:6px;font-size:12px;">
-                                        <input type="checkbox" name="cancellationVerified" value="1" @checked(old('cancellationVerified') === '1')>
-                                        I verified the missed class was cancelled
+                                        <input type="checkbox" name="cancellationVerified" value="1" required @checked(old('cancellationVerified') === '1')>
+                                        I verified the missed class was cancelled (required to approve)
                                     </label>
                                     <button class="btn btn-primary btn-sm" name="status" value="approved" type="submit">Approve</button>
-                                    <button class="btn btn-secondary btn-sm" name="status" value="rejected" type="submit">Reject</button>
+                                    <button class="btn btn-secondary btn-sm" name="status" value="rejected" type="submit" formnovalidate>Reject</button>
                                 </form>
                             @endif
                         </td>
