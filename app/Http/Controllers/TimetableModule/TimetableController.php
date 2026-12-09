@@ -300,8 +300,8 @@ class TimetableController extends Controller
 
         $startMinutes = ((int) substr($data['startTime'], 0, 2) * 60) + (int) substr($data['startTime'], 3, 2);
         $endMinutes = ((int) substr($data['endTime'], 0, 2) * 60) + (int) substr($data['endTime'], 3, 2);
-        if ($endMinutes - $startMinutes > 120) {
-            throw ValidationException::withMessages(['endTime' => 'A class cannot be longer than 2 hours.']);
+        if (!in_array($endMinutes - $startMinutes, [60, 120], true)) {
+            throw ValidationException::withMessages(['endTime' => 'A class must be exactly 1 or 2 hours long.']);
         }
 
         return $data;

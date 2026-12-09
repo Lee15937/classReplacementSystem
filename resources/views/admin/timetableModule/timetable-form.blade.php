@@ -52,7 +52,7 @@
         const startMinutes = startTime.value ? (Number(startTime.value.slice(0, 2)) * 60) + Number(startTime.value.slice(3, 5)) : null;
         for (const option of [...endTime.options].slice(1)) {
             const endMinutes = (Number(option.value.slice(0, 2)) * 60) + Number(option.value.slice(3, 5));
-            option.disabled = startMinutes !== null && (endMinutes - startMinutes < 30 || endMinutes - startMinutes > 120);
+            option.disabled = startMinutes !== null && ![60, 120].includes(endMinutes - startMinutes);
         }
         if (endTime.selectedOptions[0]?.disabled) endTime.value = '';
     };

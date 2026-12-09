@@ -64,6 +64,7 @@ class TimetableSchedulingTest extends TestCase
             [['endTime' => '10:01'], 'endTime'],
             [['endTime' => '07:59'], 'endTime'],
             [['endTime' => '22:30'], 'endTime'],
+            [['startTime' => '09:00', 'endTime' => '10:30'], 'endTime'],
             [['startTime' => '09:00', 'endTime' => '11:30'], 'endTime'],
         ] as [$overrides, $errorField]) {
             $this->actingAs($this->admin)->from('/admin/timetables/create')
