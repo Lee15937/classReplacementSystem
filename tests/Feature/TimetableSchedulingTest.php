@@ -60,9 +60,11 @@ class TimetableSchedulingTest extends TestCase
         foreach ([
             [['startTime' => '09:01'], 'startTime'],
             [['startTime' => '07:30'], 'startTime'],
+            [['startTime' => '19:30'], 'startTime'],
             [['startTime' => '22:01'], 'startTime'],
             [['endTime' => '10:01'], 'endTime'],
             [['endTime' => '07:59'], 'endTime'],
+            [['endTime' => '20:30'], 'endTime'],
             [['endTime' => '22:30'], 'endTime'],
             [['startTime' => '09:00', 'endTime' => '10:30'], 'endTime'],
             [['startTime' => '09:00', 'endTime' => '11:30'], 'endTime'],
@@ -88,9 +90,13 @@ class TimetableSchedulingTest extends TestCase
         $this->actingAs($this->admin)->get('/admin/timetables/class-groups/create')
             ->assertOk()->assertSee('Create Class Group')->assertSee('Assign active student enrollments');
 
-        $this->actingAs($this->admin)->get('/admin/timetables/create')
+        $response = $this->actingAs($this->admin)->get('/admin/timetables/create');
+        $response
             ->assertOk()->assertSee('Assign Timetable Slot')->assertSee('Recurring Weekly Class')
-            ->assertSee('8:00 AM')->assertSee('9:30 PM')->assertSee('10:00 PM');
+            ->assertSee('8:00 AM')->assertSee('7:00 PM')->assertSee('8:00 PM');
+        preg_match('/<select id="startTime".*?<\/select>/s', $response->getContent(), $startTimeSelect);
+        $this->assertNotEmpty($startTimeSelect);
+        $this->assertStringNotContainsString('value="19:30"', $startTimeSelect[0]);
     }
 
     public function test_admin_can_delete_an_unused_group_and_keep_its_enrollments(): void
