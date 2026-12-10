@@ -26,4 +26,25 @@
             links[next]?.focus();
         }
     });
+
+    const notificationMenu = document.getElementById('notification-menu');
+    if (notificationMenu) {
+        const notificationTrigger = notificationMenu.querySelector('summary');
+        function closeNotificationMenu(restoreFocus = false) {
+            notificationMenu.open = false;
+            if (restoreFocus) notificationTrigger.focus();
+        }
+        document.addEventListener('click', event => {
+            if (!notificationMenu.contains(event.target)) closeNotificationMenu();
+        });
+        notificationMenu.addEventListener('focusout', event => {
+            if (!notificationMenu.contains(event.relatedTarget)) closeNotificationMenu();
+        });
+        notificationMenu.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && notificationMenu.open) {
+                event.preventDefault();
+                closeNotificationMenu(true);
+            }
+        });
+    }
 })();

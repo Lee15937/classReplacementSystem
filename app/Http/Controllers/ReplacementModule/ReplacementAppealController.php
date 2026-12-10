@@ -15,6 +15,7 @@ use App\Models\ReplacementAppeal;
 use App\Models\Timetable;
 use App\Models\User;
 use App\Models\Venue;
+use App\Notifications\ReplacementWorkflowNotification;
 use App\Services\ReplacementModule\ReplacementRosterService;
 use App\Services\ReplacementModule\TimetableApiClient;
 use App\Services\ReplacementModule\VenueApiClient;
@@ -199,6 +200,20 @@ class ReplacementAppealController extends Controller
             }
 
             DB::transaction(fn () => $this->rosterService->sync($replacement->fresh()));
+
+            $replacement->requester?->notify(new ReplacementWorkflowNotification($replacement, 'approved'));
+
+            CourseEnrollment::query()
+                ->with('student')
+                ->where('classGroupId', $replacement->timetable->classGroupId)
+                ->where('status', 'active')
+                ->each(function (CourseEnrollment $enrollment) use ($replacement): void {
+                    $enrollment->student?->notify(
+                        new ReplacementWorkflowNotification($replacement, 'class_approved')
+                    );
+                });
+        } else {
+            $replacement->requester?->notify(new ReplacementWorkflowNotification($replacement, 'rejected'));
         }
 
         return redirect()->route('admin.replacements.index')
@@ -273,7 +288,7 @@ class ReplacementAppealController extends Controller
             ]);
         }
 
-        Replacement::create([
+        $replacement = Replacement::create([
             'replacementId' => $this->nextId(Replacement::class, 'replacementId', 'R'),
             'timetableId' => $timetable->timetableId,
             'requestedBy' => $request->user()->userId,
@@ -286,6 +301,10 @@ class ReplacementAppealController extends Controller
             'headcount' => $headcount,
             'status' => 'pending',
         ]);
+
+        User::query()->where('role', 'admin')->each(function (User $admin) use ($replacement): void {
+            $admin->notify(new ReplacementWorkflowNotification($replacement, 'submitted'));
+        });
 
         return redirect()->route('lecturer.replacements.create')
             ->with('success', 'Replacement request submitted for administrative review.');

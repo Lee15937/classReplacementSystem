@@ -15,6 +15,7 @@ use App\Models\ReplacementRoster;
 use App\Models\User;
 use App\Models\VenueAllocation;
 use App\Notifications\ReplacementAppealNotification;
+use App\Notifications\ReplacementWorkflowNotification;
 use App\Support\InternalApiToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -152,6 +153,14 @@ class ReplacementVenueModuleTest extends TestCase
             ->firstOrFail();
         $this->assertSame('pending', $replacement->status);
 
+        foreach (User::query()->where('role', 'admin')->get() as $admin) {
+            $notification = $admin->notifications()
+                ->where('type', ReplacementWorkflowNotification::class)
+                ->firstOrFail();
+            $this->assertSame($replacement->replacementId, $notification->data['replacementId']);
+            $this->assertSame('submitted', $notification->data['event']);
+        }
+
         $this->actingAs(User::findOrFail('U0001'))
             ->put("/admin/replacements/{$replacement->replacementId}/decision", [
                 'status' => 'approved',
@@ -171,6 +180,42 @@ class ReplacementVenueModuleTest extends TestCase
             3,
             ReplacementRoster::query()->where('replacementId', $replacement->replacementId)->count()
         );
+
+        $lecturerNotification = User::findOrFail('U0002')
+            ->notifications()
+            ->where('type', ReplacementWorkflowNotification::class)
+            ->firstOrFail();
+        $this->assertSame('approved', $lecturerNotification->data['event']);
+
+        $studentIds = CourseEnrollment::query()
+            ->where('classGroupId', $replacement->timetable->classGroupId)
+            ->where('status', 'active')
+            ->pluck('userId');
+        foreach ($studentIds as $studentId) {
+            $studentNotification = User::findOrFail($studentId)
+                ->notifications()
+                ->where('type', ReplacementWorkflowNotification::class)
+                ->firstOrFail();
+            $this->assertSame('class_approved', $studentNotification->data['event']);
+            $this->assertStringContainsString('submit an appeal', $studentNotification->data['message']);
+        }
+    }
+
+    public function test_rejected_replacement_notifies_the_requesting_lecturer(): void
+    {
+        $replacement = Replacement::findOrFail('R0001');
+        $replacement->update(['status' => 'pending']);
+
+        $this->actingAs(User::findOrFail('U0001'))
+            ->put("/admin/replacements/{$replacement->replacementId}/decision", ['status' => 'rejected'])
+            ->assertRedirect('/admin/replacements');
+
+        $notification = $replacement->requester->notifications()
+            ->where('type', ReplacementWorkflowNotification::class)
+            ->firstOrFail();
+
+        $this->assertSame('rejected', $notification->data['event']);
+        $this->assertSame($replacement->replacementId, $notification->data['replacementId']);
     }
 
     public function test_admin_cannot_approve_replacement_without_confirming_class_cancellation(): void
@@ -218,6 +263,10 @@ class ReplacementVenueModuleTest extends TestCase
         ]);
         $this->assertDatabaseMissing('venue_allocations', [
             'replacementId' => $replacement->replacementId,
+        ]);
+        $this->assertDatabaseMissing('notifications', [
+            'notifiable_id' => $replacement->requestedBy,
+            'type' => ReplacementWorkflowNotification::class,
         ]);
     }
 

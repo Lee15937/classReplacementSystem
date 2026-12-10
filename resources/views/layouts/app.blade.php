@@ -13,6 +13,7 @@
     <title>@yield('title', 'TAR UMT CRMS') — TAR UMT CRMS</title>
     <link rel="stylesheet" href="{{ asset('css/tarumt-crms.css') }}">
     <link rel="stylesheet" href="{{ asset('css/account-menu.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/notification-menu.css') }}">
 </head>
 <body>
 @auth
@@ -28,6 +29,8 @@
         'lecturer' => route('lecturer.dashboard'),
         default => route('student.dashboard'),
     };
+    $unreadNotificationCount = $currentUser->unreadNotifications()->count();
+    $recentNotifications = $currentUser->notifications()->limit(5)->get();
 @endphp
 
 <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar(false)"></div>
@@ -146,6 +149,46 @@
                     <span class="term-dot"></span>
                     <span>AY 2026/2027 · Sem 2</span>
                 </span>
+
+                <details class="notification-menu" id="notification-menu">
+                    <summary class="notification-trigger" aria-label="Notifications, {{ $unreadNotificationCount }} unread">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+                            <path d="M10 21h4"/>
+                        </svg>
+                        @if($unreadNotificationCount > 0)
+                            <span class="notification-count">{{ $unreadNotificationCount > 99 ? '99+' : $unreadNotificationCount }}</span>
+                        @endif
+                    </summary>
+                    <div class="notification-panel">
+                        <div class="notification-panel-header">
+                            <strong>Notifications</strong>
+                            @if($unreadNotificationCount > 0)
+                                <form method="POST" action="{{ route('notifications.read-all') }}">
+                                    @csrf
+                                    <button type="submit" class="notification-mark-all">Mark all read</button>
+                                </form>
+                            @endif
+                        </div>
+                        <div class="notification-list">
+                            @forelse($recentNotifications as $notification)
+                                <form method="POST" action="{{ route('notifications.open', $notification->id) }}" class="notification-entry {{ $notification->read_at ? 'is-read' : 'is-unread' }}">
+                                    @csrf
+                                    <button type="submit" class="notification-entry-button">
+                                        <span class="notification-entry-indicator" aria-hidden="true"></span>
+                                        <span class="notification-entry-copy">
+                                            <span class="notification-entry-message">{{ $notification->data['message'] ?? 'You have a new notification.' }}</span>
+                                            <span class="notification-entry-time">{{ $notification->created_at?->diffForHumans() }}</span>
+                                        </span>
+                                    </button>
+                                </form>
+                            @empty
+                                <p class="notification-empty">You’re all caught up.</p>
+                            @endforelse
+                        </div>
+                        <a class="notification-view-all" href="{{ route('notifications.index') }}">View all notifications</a>
+                    </div>
+                </details>
 
                 <details class="account-menu" id="account-menu">
                     <summary class="user-chip account-menu-trigger" aria-label="Account settings for {{ $currentUser->name }}">

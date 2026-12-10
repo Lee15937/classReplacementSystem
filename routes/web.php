@@ -9,6 +9,7 @@
 use App\Http\Controllers\CourseModule\CourseController;
 use App\Http\Controllers\CourseModule\CourseSubjectController;
 use App\Http\Controllers\CourseModule\SubjectController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ReplacementModule\ReplacementAppealController;
 use App\Http\Controllers\TimetableModule\TimetableController;
 use App\Http\Controllers\UserModule\LoginController;
@@ -62,6 +63,16 @@ Route::prefix('account')->name('account.')->middleware(['auth', 'role:admin,lect
     Route::get('/password', [AccountProfileController::class, 'passwordForm'])->name('password.edit');
     Route::put('/password', [AccountProfileController::class, 'changePassword'])->middleware('throttle:5,1')->name('password.change');
 });
+
+Route::middleware(['auth', 'role:admin,lecturer,student'])
+    ->prefix('notifications')
+    ->name('notifications.')
+    ->controller(NotificationController::class)
+    ->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/{notificationId}/open', 'open')->name('open');
+        Route::post('/read-all', 'markAllRead')->name('read-all');
+    });
 
 Route::post('/logout', [LoginController::class, 'logout'])
     ->middleware('auth')
