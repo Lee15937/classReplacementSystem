@@ -29,8 +29,9 @@
         'lecturer' => route('lecturer.dashboard'),
         default => route('student.dashboard'),
     };
-    $unreadNotificationCount = $currentUser->unreadNotifications()->count();
-    $recentNotifications = $currentUser->notifications()->limit(5)->get();
+    $hasNotificationsTable = \Illuminate\Support\Facades\Schema::hasTable('notifications');
+    $unreadNotificationCount = $hasNotificationsTable ? $currentUser->unreadNotifications()->count() : 0;
+    $recentNotifications = $hasNotificationsTable ? $currentUser->notifications()->limit(5)->get() : collect();
 @endphp
 
 <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar(false)"></div>

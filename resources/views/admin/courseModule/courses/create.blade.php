@@ -7,7 +7,7 @@
 @section('title', 'Add Course')
 @section('header', 'Add New Academic Course')
 @section('breadcrumb')
-    <a href="{{ route('admin.courses.index') }}">Courses</a> <span>/</span> <span>Add Course</span>
+    <span>Curriculum</span> <span>/</span> <a href="{{ route('admin.courses.index') }}">Courses</a> <span>/</span> <span>Add Course</span>
 @endsection
 
 @section('content')

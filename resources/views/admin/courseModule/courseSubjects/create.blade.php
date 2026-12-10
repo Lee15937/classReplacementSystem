@@ -7,7 +7,7 @@
 @section('title', 'Add Course-Subject Mapping')
 @section('header', 'Add Course-Subject Mapping')
 @section('breadcrumb')
-    <a href="{{ route('admin.courseSubjects.index') }}">Course-Subject Map</a> <span>/</span> <span>Add Mapping</span>
+    <span>Curriculum</span> <span>/</span> <a href="{{ route('admin.courseSubjects.index') }}">Course-Subject Map</a> <span>/</span> <span>Add Mapping</span>
 @endsection
 
 @section('content')
@@ -15,7 +15,7 @@
     <div class="card-header">
         <div>
             <div class="card-title">Create Curriculum Mapping</div>
-            <div class="card-subtitle">Duplicate Course ↔ Subject pairs are automatically prevented by <code>CourseSubjectManagementFacade</code>.</div>
+            <div class="card-subtitle">Select an active course and subject pair. Duplicate mappings are automatically prevented.</div>
         </div>
         <a href="{{ route('admin.courseSubjects.index') }}" class="btn btn-secondary btn-sm">← Back to Mappings</a>
     </div>

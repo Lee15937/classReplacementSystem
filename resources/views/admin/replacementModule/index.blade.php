@@ -8,7 +8,7 @@
 @section('title', 'Replacements & Appeals (Module 5 Starter)')
 @section('header', 'Class Replacements & Student Appeals')
 @section('breadcrumb')
-    <span>Module 5</span> <span>/</span> <span>Replacements &amp; Appeals</span>
+    <span>Operations</span> <span>/</span> <span>Replacements &amp; Appeals</span>
 @endsection
 
 @section('content')

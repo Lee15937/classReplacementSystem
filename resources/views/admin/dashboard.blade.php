@@ -165,7 +165,7 @@
     <div class="card-header">
         <div>
             <h2 class="card-title">Quick Actions</h2>
-            <div class="card-subtitle">Module 2 Curriculum Operations (Facade Pattern + Dual-Port IFA Web Services) &amp; Team Modules</div>
+            <div class="card-subtitle">Common academic management shortcuts</div>
         </div>
     </div>
 
@@ -196,7 +196,7 @@
             </div>
             <div>
                 <div class="action-tile-title">Course-Subject Map</div>
-                <div class="action-tile-desc">Curriculum &amp; M3 slots</div>
+                <div class="action-tile-desc">Manage mappings &amp; schedules</div>
             </div>
         </a>
 

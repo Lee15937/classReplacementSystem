@@ -4,7 +4,7 @@
 @section('title', 'Campus Venues')
 @section('header', 'Campus Venues & Allocations')
 @section('breadcrumb')
-    <span>Module 4</span> <span>/</span> <span>Campus Venues</span>
+    <span>Operations</span> <span>/</span> <span>Campus Venues</span>
 @endsection
 
 @section('content')

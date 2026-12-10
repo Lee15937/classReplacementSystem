@@ -19,6 +19,7 @@ namespace App\Facades;
 use App\Models\Course;
 use App\Models\CourseSubject;
 use App\Models\Subject;
+use App\Models\Timetable;
 use App\Services\CourseModule\CourseService;
 use App\Services\CourseModule\CourseSubjectService;
 use App\Services\CourseModule\EnrollmentApiClient;
@@ -91,11 +92,50 @@ class CourseSubjectManagementFacade
         return $this->courseService->createCourse($data);
     }
 
+    /**
+     * Count active scheduled timetable sessions linked to a Course (via its mappings).
+     */
+    public function countScheduledTimetablesForCourse(string $courseId): int
+    {
+        $mappingIds = CourseSubject::where('courseId', $courseId)->pluck('courseSubjectId');
+        if ($mappingIds->isEmpty()) {
+            return 0;
+        }
+
+        return Timetable::whereIn('courseSubjectId', $mappingIds)->count();
+    }
+
+    /**
+     * Count active scheduled timetable sessions linked to a Subject (via its mappings).
+     */
+    public function countScheduledTimetablesForSubject(string $subjectId): int
+    {
+        $mappingIds = CourseSubject::where('subjectId', $subjectId)->pluck('courseSubjectId');
+        if ($mappingIds->isEmpty()) {
+            return 0;
+        }
+
+        return Timetable::whereIn('courseSubjectId', $mappingIds)->count();
+    }
+
+    /**
+     * @throws InvalidArgumentException
+     */
     public function updateCourse(string $courseId, array $data): ?Course
     {
         $course = $this->courseService->findById($courseId);
         if (!$course) {
             return null;
+        }
+
+        $targetStatus = $data['status'] ?? $course->status;
+        if ($course->status === 'active' && $targetStatus === 'inactive') {
+            $activeSlots = $this->countScheduledTimetablesForCourse($courseId);
+            if ($activeSlots > 0) {
+                throw new InvalidArgumentException(
+                    "Cannot set course {$course->courseCode} to Inactive while it still has {$activeSlots} scheduled timetable session(s). Please remove or reassign those timetable slots first."
+                );
+            }
         }
 
         return $this->courseService->updateCourse($course, $data);
@@ -139,11 +179,24 @@ class CourseSubjectManagementFacade
         return $this->subjectService->createSubject($data);
     }
 
+    /**
+     * @throws InvalidArgumentException
+     */
     public function updateSubject(string $subjectId, array $data): ?Subject
     {
         $subject = $this->subjectService->findById($subjectId);
         if (!$subject) {
             return null;
+        }
+
+        $targetStatus = $data['status'] ?? $subject->status;
+        if ($subject->status === 'active' && $targetStatus === 'inactive') {
+            $activeSlots = $this->countScheduledTimetablesForSubject($subjectId);
+            if ($activeSlots > 0) {
+                throw new InvalidArgumentException(
+                    "Cannot set subject {$subject->subjectCode} to Inactive while it still has {$activeSlots} scheduled timetable session(s). Please remove or reassign those timetable slots first."
+                );
+            }
         }
 
         return $this->subjectService->updateSubject($subject, $data);
@@ -213,10 +266,43 @@ class CourseSubjectManagementFacade
     }
 
     /**
+     * Form options for editing an existing mapping: only active courses and
+     * active subjects are selectable, plus the currently-assigned course or
+     * subject if it was deactivated after the mapping was created.
+     */
+    public function getEditMappingFormOptions(CourseSubject $mapping): array
+    {
+        $courses = $this->courseService->getAllCourses(null, 'active');
+        if ($mapping->course && !$courses->contains('courseId', $mapping->courseId)) {
+            $courses = $courses->prepend($mapping->course);
+        }
+
+        $subjects = $this->subjectService->getAllSubjects(null, null, 'active');
+        if ($mapping->subject && !$subjects->contains('subjectId', $mapping->subjectId)) {
+            $subjects = $subjects->prepend($mapping->subject);
+        }
+
+        return [
+            'courses' => $courses,
+            'subjects' => $subjects,
+        ];
+    }
+
+    /**
      * @throws InvalidArgumentException
      */
     public function createCourseSubject(array $data): CourseSubject
     {
+        $course = $this->courseService->findById($data['courseId']);
+        if (!$course || $course->status !== 'active') {
+            throw new InvalidArgumentException('Only active courses can be mapped.');
+        }
+
+        $subject = $this->subjectService->findById($data['subjectId']);
+        if (!$subject || $subject->status !== 'active') {
+            throw new InvalidArgumentException('Only active subjects can be mapped.');
+        }
+
         if ($this->courseSubjectService->existsPair($data['courseId'], $data['subjectId'])) {
             throw new InvalidArgumentException('This Course and Subject pair is already mapped.');
         }
@@ -232,6 +318,16 @@ class CourseSubjectManagementFacade
         $mapping = $this->courseSubjectService->findById($courseSubjectId);
         if (!$mapping) {
             return null;
+        }
+
+        $course = $this->courseService->findById($data['courseId']);
+        if (!$course || ($data['courseId'] !== $mapping->courseId && $course->status !== 'active')) {
+            throw new InvalidArgumentException('Only active courses can be assigned to a mapping.');
+        }
+
+        $subject = $this->subjectService->findById($data['subjectId']);
+        if (!$subject || ($data['subjectId'] !== $mapping->subjectId && $subject->status !== 'active')) {
+            throw new InvalidArgumentException('Only active subjects can be assigned to a mapping.');
         }
 
         if ($this->courseSubjectService->existsPair($data['courseId'], $data['subjectId'], $courseSubjectId)) {

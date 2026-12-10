@@ -24,6 +24,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use InvalidArgumentException;
 use Throwable;
 
 class SubjectController extends Controller
@@ -86,6 +87,7 @@ class SubjectController extends Controller
 
         return view('admin.courseModule.subjects.edit', [
             'subject' => $subject,
+            'activeTimetableCount' => $this->facade->countScheduledTimetablesForSubject($subjectId),
         ]);
     }
 
@@ -110,7 +112,13 @@ class SubjectController extends Controller
             'status' => ['required', Rule::in(['active', 'inactive'])],
         ]);
 
-        $updated = $this->facade->updateSubject($subjectId, $validated);
+        try {
+            $updated = $this->facade->updateSubject($subjectId, $validated);
+        } catch (InvalidArgumentException $e) {
+            return back()
+                ->withInput()
+                ->withErrors(['status' => $e->getMessage()]);
+        }
 
         return redirect()
             ->route('admin.subjects.index')
@@ -269,7 +277,11 @@ class SubjectController extends Controller
                 );
             }
 
-            $updated = $this->facade->updateSubject($subjectId, $validator->validated());
+            try {
+                $updated = $this->facade->updateSubject($subjectId, $validator->validated());
+            } catch (InvalidArgumentException $e) {
+                return IfaResponse::fail($e->getMessage(), ['status' => [$e->getMessage()]], $request, 409);
+            }
 
             return IfaResponse::success($updated, 'Subject updated successfully.', $request, 200, 1);
         } catch (Throwable $e) {

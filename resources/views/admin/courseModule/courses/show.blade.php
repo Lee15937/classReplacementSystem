@@ -1,5 +1,5 @@
 {{--
-  Course Management — Ant Design Detail View (Descriptions + Curriculum & M1 Enrollments)
+  Course Management — Course Details View
   @author Ko Soon Lee (25WMR12907) - Course & Subject Module
 --}}
 @extends('layouts.app')
@@ -7,7 +7,7 @@
 @section('title', $course->courseCode . ' — Programme Details')
 @section('header', $course->courseCode . ' — ' . $course->courseName)
 @section('breadcrumb')
-    <a href="{{ route('admin.courses.index') }}">Courses</a> <span>/</span> <span>{{ $course->courseId }}</span>
+    <span>Curriculum</span> <span>/</span> <a href="{{ route('admin.courses.index') }}">Courses</a> <span>/</span> <span>{{ $course->courseId }}</span>
 @endsection
 @section('header_actions')
     <a href="{{ route('admin.courses.edit', $course->courseId) }}" class="btn btn-primary">Edit Course</a>
@@ -15,21 +15,6 @@
 @endsection
 
 @section('content')
-<div class="ifa-bar {{ !$enrollmentApi['available'] ? 'offline' : '' }}">
-    <div>
-        <span class="ifa-status-dot"></span>
-        <strong>Consumed API (Module 1):</strong>
-        <code>GET /api/enrollments/byCourse/{{ $course->courseId }}</code>
-        — Status <strong>{{ $enrollmentApi['status'] }}</strong>
-        @if(!$enrollmentApi['available']) ({{ $enrollmentApi['message'] }}) @endif
-    </div>
-    <div class="ifa-meta">
-        <span>RequestID: <code>{{ $enrollmentApi['requestID'] }}</code></span>
-        <span>Time: <code>{{ $enrollmentApi['timeStamp'] }}</code></span>
-    </div>
-</div>
-
-<!-- Ant Design Bordered Descriptions -->
 <div class="card">
     <div class="card-header">
         <div class="card-title">Programme Metadata</div>
@@ -60,7 +45,7 @@
     <div class="card-header">
         <div>
             <div class="card-title">Mapped Curriculum Subjects</div>
-            <div class="card-subtitle">Click Timetable Slots on any mapping to inspect live Module 3 schedule sessions</div>
+            <div class="card-subtitle">Select Timetable Slots on any mapping to inspect weekly scheduled sessions.</div>
         </div>
         <a href="{{ route('admin.courseSubjects.create') }}" class="btn btn-primary btn-sm">+ Map Subject</a>
     </div>
@@ -68,10 +53,11 @@
         <table>
             <thead>
                 <tr>
-                    <th>Mapping ID</th>
+                    <th>Course-Subject ID</th>
                     <th>Subject</th>
                     <th>Credit Hours</th>
                     <th>Category</th>
+                    <th>Status</th>
                     <th>Action</th>
                 </tr>
             </thead>
@@ -96,12 +82,17 @@
                         <td>{{ $cs->subject?->creditHours }} credits</td>
                         <td><span class="badge {{ $catClass }}">{{ $cs->subject?->category }}</span></td>
                         <td>
+                            <span class="badge {{ ($cs->subject?->status ?? 'active') === 'active' ? 'badge-active' : 'badge-inactive' }}">
+                                {{ ucfirst($cs->subject?->status ?? 'active') }}
+                            </span>
+                        </td>
+                        <td>
                             <a href="{{ route('admin.courseSubjects.show', $cs->courseSubjectId) }}" class="btn btn-secondary btn-sm">Timetable Slots</a>
                         </td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="5" style="text-align:center;color:var(--text-muted);padding:24px;">No subjects mapped to this course yet.</td>
+                        <td colspan="6" style="text-align:center;color:var(--text-muted);padding:24px;">No subjects mapped to this course yet.</td>
                     </tr>
                 @endforelse
             </tbody>
@@ -112,15 +103,15 @@
 <div class="card">
     <div class="card-header">
         <div>
-            <div class="card-title">Enrolled Students &amp; Assigned Class Groups (Module 1 API)</div>
-            <div class="card-subtitle">Live student roster and ClassGroup assignments supporting student clash verification</div>
+            <div class="card-title">Enrolled Students &amp; Assigned Class Groups</div>
+            <div class="card-subtitle">Active student roster and ClassGroup assignments for this programme.</div>
         </div>
-        <span class="badge badge-info">{{ $enrollmentApi['available'] ? count($enrollments) : 'N/A' }} Enrolled</span>
+        <span class="badge badge-info">{{ $enrollmentApi['available'] ? count($enrollments) : 'Unavailable' }} Enrolled</span>
     </div>
 
     @if(!$enrollmentApi['available'])
         <div class="alert alert-warning" style="margin-bottom:0;">
-            {{ $enrollmentApi['message'] }}
+            Enrolled student records are temporarily unavailable. Please ensure the internal service server is running.
         </div>
     @else
         <div class="table-wrap">
@@ -150,7 +141,7 @@
                                 @endif
                             </td>
                             <td>Year {{ $enr['year'] ?? '-' }}, Sem {{ $enr['semester'] ?? '-' }}</td>
-                            <td><span class="badge badge-active">{{ ucfirst($enr['status'] ?? 'enrolled') }}</span></td>
+                            <td><span class="badge badge-active">{{ ucfirst($enr['status'] ?? 'active') }}</span></td>
                         </tr>
                     @empty
                         <tr>

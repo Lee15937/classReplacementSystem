@@ -7,7 +7,7 @@
 @section('title', 'Add Subject')
 @section('header', 'Add New Academic Subject')
 @section('breadcrumb')
-    <a href="{{ route('admin.subjects.index') }}">Subjects</a> <span>/</span> <span>Add Subject</span>
+    <span>Curriculum</span> <span>/</span> <a href="{{ route('admin.subjects.index') }}">Subjects</a> <span>/</span> <span>Add Subject</span>
 @endsection
 
 @section('content')

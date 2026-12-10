@@ -8,7 +8,7 @@
 @section('title', 'Users & Enrollments')
 @section('header', 'Users & Course Enrollments')
 @section('breadcrumb')
-    <span>Module 1</span> <span>/</span> <span>Users &amp; Enrollments</span>
+    <span>Operations</span> <span>/</span> <span>Users &amp; Enrollments</span>
 @endsection
 
 @section('content')

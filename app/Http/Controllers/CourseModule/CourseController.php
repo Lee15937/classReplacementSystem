@@ -24,6 +24,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use InvalidArgumentException;
 use Throwable;
 
 class CourseController extends Controller
@@ -75,7 +76,7 @@ class CourseController extends Controller
         $validated = $request->validate([
             'courseCode' => ['required', 'string', 'max:20', 'regex:/^[A-Za-z0-9\-]+$/', 'unique:courses,courseCode'],
             'courseName' => ['required', 'string', 'min:3', 'max:150'],
-            'faculty' => ['required', 'string', 'max:50'],
+            'faculty' => ['required', 'string', 'max:100'],
             'status' => ['required', Rule::in(['active', 'inactive'])],
         ]);
 
@@ -95,6 +96,7 @@ class CourseController extends Controller
 
         return view('admin.courseModule.courses.edit', [
             'course' => $course,
+            'activeTimetableCount' => $this->facade->countScheduledTimetablesForCourse($courseId),
         ]);
     }
 
@@ -114,11 +116,17 @@ class CourseController extends Controller
                 Rule::unique('courses', 'courseCode')->ignore($course->courseId, 'courseId'),
             ],
             'courseName' => ['required', 'string', 'min:3', 'max:150'],
-            'faculty' => ['required', 'string', 'max:50'],
+            'faculty' => ['required', 'string', 'max:100'],
             'status' => ['required', Rule::in(['active', 'inactive'])],
         ]);
 
-        $updated = $this->facade->updateCourse($courseId, $validated);
+        try {
+            $updated = $this->facade->updateCourse($courseId, $validated);
+        } catch (InvalidArgumentException $e) {
+            return back()
+                ->withInput()
+                ->withErrors(['status' => $e->getMessage()]);
+        }
 
         return redirect()
             ->route('admin.courses.index')
@@ -187,7 +195,7 @@ class CourseController extends Controller
             $validator = Validator::make($request->all(), [
                 'courseCode' => ['required', 'string', 'max:20', 'regex:/^[A-Za-z0-9\-]+$/', 'unique:courses,courseCode'],
                 'courseName' => ['required', 'string', 'min:3', 'max:150'],
-                'faculty' => ['nullable', 'string', 'max:50'],
+                'faculty' => ['nullable', 'string', 'max:100'],
                 'status' => ['nullable', Rule::in(['active', 'inactive'])],
             ]);
 
@@ -232,7 +240,7 @@ class CourseController extends Controller
                     Rule::unique('courses', 'courseCode')->ignore($existing->courseId, 'courseId'),
                 ],
                 'courseName' => ['required', 'string', 'min:3', 'max:150'],
-                'faculty' => ['nullable', 'string', 'max:50'],
+                'faculty' => ['nullable', 'string', 'max:100'],
                 'status' => ['nullable', Rule::in(['active', 'inactive'])],
             ]);
 
@@ -245,7 +253,11 @@ class CourseController extends Controller
                 );
             }
 
-            $updated = $this->facade->updateCourse($courseId, $validator->validated());
+            try {
+                $updated = $this->facade->updateCourse($courseId, $validator->validated());
+            } catch (InvalidArgumentException $e) {
+                return IfaResponse::fail($e->getMessage(), ['status' => [$e->getMessage()]], $request, 409);
+            }
 
             return IfaResponse::success($updated, 'Course updated successfully.', $request, 200, 1);
         } catch (Throwable $e) {

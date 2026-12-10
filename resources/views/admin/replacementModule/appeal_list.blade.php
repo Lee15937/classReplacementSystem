@@ -4,7 +4,7 @@
 @section('title', 'Replacement Appeals')
 @section('header', 'Admin Appeal Review Queue')
 @section('breadcrumb')
-    <span>Module 5</span> <span>/</span> <span>Appeal Review</span>
+    <span>Operations</span> <span>/</span> <span>Student Appeals</span>
 @endsection
 
 @section('content')

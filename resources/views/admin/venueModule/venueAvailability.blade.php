@@ -7,7 +7,7 @@
 @section('title', 'Venue Availability Matrix')
 @section('header', 'Venue Availability Matrix')
 @section('breadcrumb')
-    <span>Module 4</span> <span>/</span> <a href="{{ route('admin.venues.index') }}">Campus Venues</a> <span>/</span> <span>Availability Matrix</span>
+    <span>Operations</span> <span>/</span> <a href="{{ route('admin.venues.index') }}">Campus Venues</a> <span>/</span> <span>Availability Matrix</span>
 @endsection
 
 @section('content')

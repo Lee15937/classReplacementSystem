@@ -1,11 +1,11 @@
 {{--
-  Course Management — TAR UMT Institutional List View
+  Course Management — Courses List View
   @author Ko Soon Lee (25WMR12907) - Course & Subject Module
 --}}
 @extends('layouts.app')
 
-@section('title', 'Academic Courses')
-@section('header', 'Academic Courses')
+@section('title', 'Courses List')
+@section('header', 'Courses List')
 @section('breadcrumb')
     <span>Curriculum</span> <span>/</span> <span>Courses</span>
 @endsection
@@ -14,27 +14,17 @@
 @endsection
 
 @section('content')
-<div class="ifa-bar {{ !$enrollmentApi['available'] ? 'offline' : '' }}">
-    <div>
-        <span class="ifa-status-dot"></span>
-        <strong>Module 1 Web Service (Enrollment API):</strong>
-        @if($enrollmentApi['available'])
-            Connected (Status <code>{{ $enrollmentApi['status'] }}</code>) · Live student enrollment counts loaded from Port 8001.
-        @else
-            {{ $enrollmentApi['message'] }}
-        @endif
+@if(!$enrollmentApi['available'])
+    <div class="alert alert-warning">
+        Live enrollment counts are temporarily unavailable. Please ensure the internal service server is running.
     </div>
-    <div class="ifa-meta">
-        <span>RequestID: <code>{{ $enrollmentApi['requestID'] }}</code></span>
-        <span>Time: <code>{{ $enrollmentApi['timeStamp'] }}</code></span>
-    </div>
-</div>
+@endif
 
 <div class="card">
     <div class="card-header">
         <div>
-            <div class="card-title">TAR UMT Academic Programmes</div>
-            <div class="card-subtitle">Manage degree &amp; diploma courses via <code>CourseSubjectManagementFacade</code>.</div>
+            <div class="card-title">TAR UMT Programmes</div>
+            <div class="card-subtitle">Manage university degree and diploma programmes.</div>
         </div>
     </div>
 
@@ -64,7 +54,7 @@
                     <th>Programme</th>
                     <th>Faculty</th>
                     <th>Subjects</th>
-                    <th>Enrolled (M1 API)</th>
+                    <th>Enrolled Students</th>
                     <th>Status</th>
                     <th>Actions</th>
                 </tr>
@@ -89,7 +79,7 @@
                             @if($enrollmentApi['available'])
                                 <span class="badge badge-core">{{ $studentCount }} {{ $studentCount === 1 ? 'student' : 'students' }}</span>
                             @else
-                                <span style="color:#94A3B8;font-size:0.8rem;">API offline</span>
+                                <span style="color:#94A3B8;font-size:0.8rem;">Unavailable</span>
                             @endif
                         </td>
                         <td>

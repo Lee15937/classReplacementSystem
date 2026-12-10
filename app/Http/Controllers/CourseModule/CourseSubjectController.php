@@ -25,6 +25,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use InvalidArgumentException;
 use Throwable;
@@ -81,8 +82,11 @@ class CourseSubjectController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'courseId' => ['required', 'string', 'exists:courses,courseId'],
-            'subjectId' => ['required', 'string', 'exists:subjects,subjectId'],
+            'courseId' => ['required', 'string', Rule::exists('courses', 'courseId')->where('status', 'active')],
+            'subjectId' => ['required', 'string', Rule::exists('subjects', 'subjectId')->where('status', 'active')],
+        ], [
+            'courseId.exists' => 'Selected course must exist and be active.',
+            'subjectId.exists' => 'Selected subject must exist and be active.',
         ]);
 
         try {
@@ -105,20 +109,38 @@ class CourseSubjectController extends Controller
             abort(404, 'Course-Subject mapping not found.');
         }
 
-        $options = $this->facade->getMappingFormOptions();
+        $options = $this->facade->getEditMappingFormOptions($mapping);
 
         return view('admin.courseModule.courseSubjects.edit', [
             'mapping' => $mapping,
-            'courses' => $this->facade->getAllCourses(),
-            'subjects' => $this->facade->getAllSubjects(),
+            'courses' => $options['courses'],
+            'subjects' => $options['subjects'],
         ]);
     }
 
     public function update(Request $request, string $courseSubjectId): RedirectResponse
     {
+        $existing = $this->facade->findCourseSubject($courseSubjectId);
+        if (!$existing) {
+            abort(404, 'Course-Subject mapping not found.');
+        }
+
+        $courseRule = Rule::exists('courses', 'courseId');
+        if ($request->input('courseId') !== $existing->courseId) {
+            $courseRule->where('status', 'active');
+        }
+
+        $subjectRule = Rule::exists('subjects', 'subjectId');
+        if ($request->input('subjectId') !== $existing->subjectId) {
+            $subjectRule->where('status', 'active');
+        }
+
         $validated = $request->validate([
-            'courseId' => ['required', 'string', 'exists:courses,courseId'],
-            'subjectId' => ['required', 'string', 'exists:subjects,subjectId'],
+            'courseId' => ['required', 'string', $courseRule],
+            'subjectId' => ['required', 'string', $subjectRule],
+        ], [
+            'courseId.exists' => 'Only active courses can be assigned to a mapping.',
+            'subjectId.exists' => 'Only active subjects can be assigned to a mapping.',
         ]);
 
         try {
@@ -260,8 +282,11 @@ class CourseSubjectController extends Controller
     {
         try {
             $validator = Validator::make($request->all(), [
-                'courseId' => ['required', 'string', 'exists:courses,courseId'],
-                'subjectId' => ['required', 'string', 'exists:subjects,subjectId'],
+                'courseId' => ['required', 'string', Rule::exists('courses', 'courseId')->where('status', 'active')],
+                'subjectId' => ['required', 'string', Rule::exists('subjects', 'subjectId')->where('status', 'active')],
+            ], [
+                'courseId.exists' => 'Selected course must exist and be active.',
+                'subjectId.exists' => 'Selected subject must exist and be active.',
             ]);
 
             if ($validator->fails()) {
@@ -300,9 +325,22 @@ class CourseSubjectController extends Controller
                 return IfaResponse::fail("Course-Subject mapping '{$courseSubjectId}' not found.", null, $request, 404);
             }
 
+            $courseRule = Rule::exists('courses', 'courseId');
+            if ($request->input('courseId') !== $existing->courseId) {
+                $courseRule->where('status', 'active');
+            }
+
+            $subjectRule = Rule::exists('subjects', 'subjectId');
+            if ($request->input('subjectId') !== $existing->subjectId) {
+                $subjectRule->where('status', 'active');
+            }
+
             $validator = Validator::make($request->all(), [
-                'courseId' => ['required', 'string', 'exists:courses,courseId'],
-                'subjectId' => ['required', 'string', 'exists:subjects,subjectId'],
+                'courseId' => ['required', 'string', $courseRule],
+                'subjectId' => ['required', 'string', $subjectRule],
+            ], [
+                'courseId.exists' => 'Only active courses can be assigned to a mapping.',
+                'subjectId.exists' => 'Only active subjects can be assigned to a mapping.',
             ]);
 
             if ($validator->fails()) {

@@ -4,7 +4,7 @@
 @section('title', 'Replacement Requests')
 @section('header', 'Replacement Request Approvals')
 @section('breadcrumb')
-    <a href="{{ route('admin.appeals.index') }}">Module 5</a> <span>/</span> <span>Replacement Requests</span>
+    <span>Operations</span> <span>/</span> <span>Replacement Requests</span>
 @endsection
 
 @section('content')

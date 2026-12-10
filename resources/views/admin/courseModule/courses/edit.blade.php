@@ -7,7 +7,7 @@
 @section('title', 'Edit Course ' . $course->courseId)
 @section('header', 'Edit Academic Course · ' . $course->courseId)
 @section('breadcrumb')
-    <a href="{{ route('admin.courses.index') }}">Courses</a> <span>/</span> <span>Edit {{ $course->courseId }}</span>
+    <span>Curriculum</span> <span>/</span> <a href="{{ route('admin.courses.index') }}">Courses</a> <span>/</span> <span>Edit {{ $course->courseId }}</span>
 @endsection
 
 @section('content')
@@ -56,6 +56,9 @@
                     <option value="active" {{ old('status', $course->status) === 'active' ? 'selected' : '' }}>Active</option>
                     <option value="inactive" {{ old('status', $course->status) === 'inactive' ? 'selected' : '' }}>Inactive</option>
                 </select>
+                @if(($activeTimetableCount ?? 0) > 0 && $course->status === 'active')
+                    <div class="form-hint">This course has {{ $activeTimetableCount }} scheduled timetable {{ \Illuminate\Support\Str::plural('session', $activeTimetableCount) }} and cannot be set to Inactive until those slots are removed.</div>
+                @endif
                 @error('status') <div class="error-text">{{ $message }}</div> @enderror
             </div>
         </div>

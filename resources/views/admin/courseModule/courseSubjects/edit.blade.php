@@ -7,7 +7,7 @@
 @section('title', 'Edit Mapping ' . $mapping->courseSubjectId)
 @section('header', 'Edit Mapping · ' . $mapping->courseSubjectId)
 @section('breadcrumb')
-    <a href="{{ route('admin.courseSubjects.index') }}">Course-Subject Map</a> <span>/</span> <span>Edit {{ $mapping->courseSubjectId }}</span>
+    <span>Curriculum</span> <span>/</span> <a href="{{ route('admin.courseSubjects.index') }}">Course-Subject Map</a> <span>/</span> <span>Edit {{ $mapping->courseSubjectId }}</span>
 @endsection
 
 @section('content')
@@ -34,7 +34,7 @@
             <select id="courseId" name="courseId" required>
                 @foreach($courses as $c)
                     <option value="{{ $c->courseId }}" {{ old('courseId', $mapping->courseId) === $c->courseId ? 'selected' : '' }}>
-                        {{ $c->courseId }} — {{ $c->courseCode }}: {{ $c->courseName }}
+                        {{ $c->courseId }} — {{ $c->courseCode }}: {{ $c->courseName }}{{ $c->status !== 'active' ? ' (Inactive — Current)' : '' }}
                     </option>
                 @endforeach
             </select>
@@ -46,7 +46,7 @@
             <select id="subjectId" name="subjectId" required>
                 @foreach($subjects as $s)
                     <option value="{{ $s->subjectId }}" {{ old('subjectId', $mapping->subjectId) === $s->subjectId ? 'selected' : '' }}>
-                        {{ $s->subjectId }} — {{ $s->subjectCode }}: {{ $s->subjectName }} ({{ $s->creditHours }} cr)
+                        {{ $s->subjectId }} — {{ $s->subjectCode }}: {{ $s->subjectName }} ({{ $s->creditHours }} cr{{ $s->status !== 'active' ? ' · Inactive — Current' : '' }})
                     </option>
                 @endforeach
             </select>

@@ -4,7 +4,7 @@
 @section('title', 'Review Appeal ' . $appeal->appealId)
 @section('header', 'Review Replacement Appeal')
 @section('breadcrumb')
-    <a href="{{ route('admin.appeals.index') }}">Appeals</a> <span>/</span> <span>{{ $appeal->appealId }}</span>
+    <span>Operations</span> <span>/</span> <a href="{{ route('admin.appeals.index') }}">Student Appeals</a> <span>/</span> <span>{{ $appeal->appealId }}</span>
 @endsection
 
 @section('content')

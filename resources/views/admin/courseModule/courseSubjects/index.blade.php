@@ -1,40 +1,30 @@
 {{--
-  Course-Subject Mapping — TAR UMT Institutional List View
+  Course-Subject Mapping — Course-Subject List View
   @author Ko Soon Lee (25WMR12907) - Course & Subject Module
 --}}
 @extends('layouts.app')
 
-@section('title', 'Course-Subject Mapping')
-@section('header', 'Course-Subject Curriculum Mapping')
+@section('title', 'Course-Subject List')
+@section('header', 'Course-Subject List')
 @section('breadcrumb')
-    <span>Curriculum</span> <span>/</span> <span>Course-Subject Mapping</span>
+    <span>Curriculum</span> <span>/</span> <span>Course-Subject Map</span>
 @endsection
 @section('header_actions')
     <a href="{{ route('admin.courseSubjects.create') }}" class="btn btn-primary">+ Add Mapping</a>
 @endsection
 
 @section('content')
-<div class="ifa-bar {{ !$timetableApi['available'] ? 'offline' : '' }}">
-    <div>
-        <span class="ifa-status-dot"></span>
-        <strong>Module 3 Web Service (Timetable API):</strong>
-        @if($timetableApi['available'])
-            Connected (Status <code>{{ $timetableApi['status'] }}</code>) · Live scheduled timetable counts loaded from Port 8001.
-        @else
-            {{ $timetableApi['message'] }}
-        @endif
+@if(!$timetableApi['available'])
+    <div class="alert alert-warning">
+        Live scheduled timetable counts are temporarily unavailable. Please ensure the internal service server is running.
     </div>
-    <div class="ifa-meta">
-        <span>RequestID: <code>{{ $timetableApi['requestID'] }}</code></span>
-        <span>Time: <code>{{ $timetableApi['timeStamp'] }}</code></span>
-    </div>
-</div>
+@endif
 
 <div class="card">
     <div class="card-header">
         <div>
-            <div class="card-title">Curriculum Mappings (Course ↔ Subject)</div>
-            <div class="card-subtitle">Associate TAR UMT subjects to academic programmes and inspect live scheduled timetable sessions.</div>
+            <div class="card-title">Course-Subject List</div>
+            <div class="card-subtitle">Manage course and subject curriculum associations and inspect scheduled timetable sessions.</div>
         </div>
     </div>
 
@@ -63,11 +53,11 @@
         <table>
             <thead>
                 <tr>
-                    <th>Mapping ID</th>
-                    <th>Academic Course</th>
-                    <th>Mapped Subject</th>
+                    <th>Course-Subject ID</th>
+                    <th>Course</th>
+                    <th>Subject</th>
                     <th>Credits</th>
-                    <th>Scheduled Slots (M3 API)</th>
+                    <th>Scheduled Slots</th>
                     <th>Actions</th>
                 </tr>
             </thead>
@@ -82,6 +72,9 @@
                             <div class="cell-primary">
                                 <span class="badge badge-info" style="margin-right:6px;">{{ $m->course?->courseCode }}</span>
                                 {{ $m->course?->courseName }}
+                                @if($m->course?->status === 'inactive')
+                                    <span class="badge badge-inactive" style="margin-left:6px;">Inactive</span>
+                                @endif
                             </div>
                             <div class="cell-sub">{{ $m->courseId }} · {{ $m->course?->faculty }}</div>
                         </td>
@@ -89,6 +82,9 @@
                             <div class="cell-primary">
                                 <span class="badge badge-core" style="margin-right:6px;">{{ $m->subject?->subjectCode }}</span>
                                 {{ $m->subject?->subjectName }}
+                                @if($m->subject?->status === 'inactive')
+                                    <span class="badge badge-inactive" style="margin-left:6px;">Inactive</span>
+                                @endif
                             </div>
                             <div class="cell-sub">{{ $m->subjectId }} · {{ $m->subject?->category }}</div>
                         </td>
@@ -99,7 +95,7 @@
                                     {{ $slotCount }} {{ $slotCount === 1 ? 'session' : 'sessions' }}
                                 </span>
                             @else
-                                <span style="color:#94A3B8;font-size:0.8rem;">API offline</span>
+                                <span style="color:#94A3B8;font-size:0.8rem;">Unavailable</span>
                             @endif
                         </td>
                         <td>

@@ -99,7 +99,7 @@ class CourseService
             'courseId' => $data['courseId'] ?? $this->generateNextId(),
             'courseCode' => strtoupper(trim($data['courseCode'])),
             'courseName' => trim($data['courseName']),
-            'faculty' => strtoupper(trim($data['faculty'] ?? 'FOCS')),
+            'faculty' => trim($data['faculty'] ?? 'FOCS'),
             'status' => $data['status'] ?? 'active',
         ]);
     }
@@ -112,7 +112,7 @@ class CourseService
         $course->update([
             'courseCode' => strtoupper(trim($data['courseCode'])),
             'courseName' => trim($data['courseName']),
-            'faculty' => strtoupper(trim($data['faculty'] ?? $course->faculty)),
+            'faculty' => trim($data['faculty'] ?? $course->faculty),
             'status' => $data['status'] ?? $course->status,
         ]);
 
