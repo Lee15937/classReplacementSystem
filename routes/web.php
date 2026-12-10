@@ -9,6 +9,7 @@
 use App\Http\Controllers\CourseModule\CourseController;
 use App\Http\Controllers\CourseModule\CourseSubjectController;
 use App\Http\Controllers\CourseModule\SubjectController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ReplacementModule\ReplacementAppealController;
 use App\Http\Controllers\TimetableModule\TimetableController;
 use App\Http\Controllers\UserModule\LoginController;
@@ -45,6 +46,15 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:10,1')->name('login.submit');
 });
 
+Route::middleware(['auth', 'role:admin,lecturer,student'])
+    ->prefix('notifications')
+    ->name('notifications.')
+    ->controller(NotificationController::class)
+    ->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/{notificationId}/open', 'open')->name('open');
+        Route::post('/read-all', 'markAllRead')->name('read-all');
+    });
 Route::post('/logout', [LoginController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
