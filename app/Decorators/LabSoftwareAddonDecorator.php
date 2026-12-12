@@ -1,11 +1,7 @@
 <?php
 /**
- * Starter Design Pattern: Decorator Pattern (Structural)
- * Folder: app/Decorators/ (Module 4 — Gan Jue Yu)
- *
- * TODO (Gan Jue Yu - 25WMR01003):
- * Implement AllocationComponent interface, BaseVenueAllocation, and concrete decorators
- * (e.g., ProjectorAddon, LabSoftwareAddon) extending this abstract decorator.
+ * Design Pattern: Decorator Pattern — LabSoftwareAddonDecorator (Structural)
+ * Module 4: Campus Venue & Facility Allocation
  *
  * @author Gan Jue Yu (25WMR01003) - Campus Venue & Facility Allocation Module
  */

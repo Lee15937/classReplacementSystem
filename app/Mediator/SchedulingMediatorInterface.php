@@ -1,7 +1,7 @@
 <?php
 /**
- * Starter Design Pattern: Mediator Pattern Interface (Behavioral)
- * Folder: app/Mediator/ (Module 3 — Choi Kah Wai)
+ * Design Pattern: Mediator Pattern Interface (Behavioral)
+ * Module 3: Class Group & Timetable Scheduling
  *
  * @author Choi Kah Wai (25WMR09822) - Class Group & Timetable Scheduling Module
  */

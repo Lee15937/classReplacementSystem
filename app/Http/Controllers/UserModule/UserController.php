@@ -2,15 +2,11 @@
 /**
  * Controller: UserController (Module 1 — User Identity & Course Enrollment)
  *
- * NOTE TO TEAMMATE (Edison Wong Ka Wang):
- * - The read-only IFA REST API endpoints below (apiShow, apiLecturers, apiEnrollmentsByStudent,
- *   apiEnrollmentsByCourse, apiEnrollmentCountsByCourse) are pre-built so Module 2 (Course & Subject)
- *   and Module 3 (Timetable) can consume live enrollment & ClassGroup data right away.
- * Module 1 includes user management, Factory Method account creation,
- * course/class-group enrollment, password recovery, profile and analytics.
+ * Handles user management, Factory Method account creation, course/class-group
+ * enrollment, password recovery, profile/analytics, and IFA REST API endpoints.
  *
  * @author Edison Wong Ka Wang (25WMR09826) - User Identity & Course Enrollment Module
- * @coauthor Ko Soon Lee (25WMR12907) - Pre-built IFA APIs for cross-module integration
+ * @coauthor Ko Soon Lee (25WMR12907) - Cross-module IFA API endpoints
  */
 
 namespace App\Http\Controllers\UserModule;

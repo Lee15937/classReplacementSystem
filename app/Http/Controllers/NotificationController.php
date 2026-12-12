@@ -1,5 +1,11 @@
 <?php
 
+/**
+ * In-app workflow notifications inbox and mark-as-read handler.
+ *
+ * @author Lee Mee Liang (23WMR07651) - Class Replacement & Appeal Module
+ */
+
 namespace App\Http\Controllers;
 
 use Illuminate\Http\RedirectResponse;

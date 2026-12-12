@@ -1,5 +1,5 @@
 {{--
-  Admin Operations Dashboard — Ant Design 5.x (Google Stitch Screen 2.1)
+  Admin Operations Dashboard — TAR UMT Class Replacement Management System
   @author Ko Soon Lee (25WMR12907) - Course & Subject Module & Shared UI System
 --}}
 @extends('layouts.app')

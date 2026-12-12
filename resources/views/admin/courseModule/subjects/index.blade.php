@@ -1,5 +1,5 @@
 {{--
-  Subject Management — Ant Design 5.x ProTable + Segmented Category Filter (Google Stitch Screen 2.3)
+  Subject Management — Ant Design 5.x ProTable + Segmented Category Filter
   @author Ko Soon Lee (25WMR12907) - Course & Subject Module
 --}}
 @extends('layouts.app')

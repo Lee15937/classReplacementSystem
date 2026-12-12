@@ -1,5 +1,11 @@
 <?php
 
+/**
+ * Database notification for class replacement request workflow events.
+ *
+ * @author Lee Mee Liang (23WMR07651) - Class Replacement & Appeal Module
+ */
+
 namespace App\Notifications;
 
 use App\Models\Replacement;

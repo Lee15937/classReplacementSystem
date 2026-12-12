@@ -2,6 +2,8 @@
 
 /**
  * Module 5 replacement details API client.
+ *
+ * @author Gan Jue Yu (25WMR01003) - Campus Venue & Facility Allocation Module
  */
 
 namespace App\Services\VenueModule;

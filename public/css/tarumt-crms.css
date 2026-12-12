@@ -1,7 +1,7 @@
 /**
- * TAR UMT Class Replacement Management System — Ant Design 5.x (Google Stitch) Design System
+ * TAR UMT Class Replacement Management System — Ant Design 5.x Design System
  *
- * Converted directly from stitch_tar_umt_crms_portal/tar_umt_crms/DESIGN.md:
+ * Design tokens & layout specifications:
  * - Light-first Ant Design 5.x ProLayout (#ffffff Sider & Header, #f5f5f5 Canvas)
  * - Primary Ant Blue #1677ff (hover #4096ff, active tint #e6f4ff)
  * - Hairline structural borders (#f0f0f0) & control borders (#d9d9d9)
@@ -1316,7 +1316,7 @@ input[disabled] {
 }
 
 /* ============================================================================
- * Centered Ant Design Pro Login Page (Google Stitch Screen 1.1 — No Hero Panel)
+ * Centered Ant Design Pro Login Page
  * ============================================================================ */
 
 .ant-login-page {

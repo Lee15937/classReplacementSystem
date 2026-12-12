@@ -1,7 +1,7 @@
 {{--
-  Centered Ant Design Pro LoginForm (Google Stitch Screen 1.1 — No Hero Panel)
+  Centered Ant Design Pro LoginForm — TAR UMT Class Replacement Management System
   @author Edison Wong Ka Wang (25WMR09826) - User Identity & Course Enrollment Module
-  @coauthor Ko Soon Lee (25WMR12907) - Ant Design 5.x Portal UI Conversion
+  @coauthor Ko Soon Lee (25WMR12907) - Shared Portal UI Styling
 --}}
 @extends('layouts.app')
 

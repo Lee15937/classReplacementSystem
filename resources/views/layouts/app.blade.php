@@ -1,8 +1,7 @@
 {{--
   Shared Ant Design 5.x ProLayout Shell — TAR UMT Class Replacement Management System
-  @coauthor Edison Wong Ka Wang (25WMR09826) - Shared account dropdown
-  Converted from Google Stitch (stitch_tar_umt_crms_portal)
   @author Ko Soon Lee (25WMR12907) - Course & Subject Module & Shared UI System
+  @coauthor Edison Wong Ka Wang (25WMR09826) - Shared account dropdown
 --}}
 <!DOCTYPE html>
 <html lang="en">

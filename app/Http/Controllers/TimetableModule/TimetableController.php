@@ -1,5 +1,11 @@
 <?php
 
+/**
+ * Class Group & Timetable Scheduling Controller (Web Portal & IFA REST APIs).
+ *
+ * @author Choi Kah Wai (25WMR09822) - Class Group & Timetable Scheduling Module
+ */
+
 namespace App\Http\Controllers\TimetableModule;
 
 use App\Http\Controllers\Controller;

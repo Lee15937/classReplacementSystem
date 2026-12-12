@@ -1,5 +1,11 @@
 <?php
 
+/**
+ * Signed IFA REST client used by TimetableMediator to consult peer modules.
+ *
+ * @author Choi Kah Wai (25WMR09822) - Class Group & Timetable Scheduling Module
+ */
+
 namespace App\Services\TimetableModule;
 
 use App\Support\IfaResponse;

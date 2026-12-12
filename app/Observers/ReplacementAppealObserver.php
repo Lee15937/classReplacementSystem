@@ -1,7 +1,9 @@
 <?php
 
 /**
- * Observer for appeal auditing, headcount refreshes and notifications.
+ * Observer for appeal auditing, headcount refreshes, and workflow notifications.
+ *
+ * @author Lee Mee Liang (23WMR07651) - Class Replacement & Appeal Module
  */
 
 namespace App\Observers;

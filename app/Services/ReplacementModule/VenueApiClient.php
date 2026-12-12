@@ -2,6 +2,8 @@
 
 /**
  * Module 4 venue allocation API client.
+ *
+ * @author Lee Mee Liang (23WMR07651) - Class Replacement & Appeal Module
  */
 
 namespace App\Services\ReplacementModule;
