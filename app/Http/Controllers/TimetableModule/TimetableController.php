@@ -12,6 +12,7 @@ use App\Http\Controllers\Controller;
 use App\Mediator\TimetableMediator;
 use App\Models\ClassGroup;
 use App\Models\CourseEnrollment;
+use App\Models\Replacement;
 use App\Models\Timetable;
 use App\Models\User;
 use App\Services\TimetableModule\SchedulingApiClient;
@@ -110,6 +111,25 @@ class TimetableController extends Controller
         return redirect()->route('admin.timetables.index')->with('success', 'Class group and student assignments updated.');
     }
 
+    public function destroyGroup(string $classGroupId): RedirectResponse
+    {
+        DB::transaction(function () use ($classGroupId) {
+            $group = ClassGroup::query()->whereKey($classGroupId)->lockForUpdate()->firstOrFail();
+
+            if (Timetable::query()->where('classGroupId', $classGroupId)->exists()) {
+                throw ValidationException::withMessages([
+                    'classGroupId' => 'This group has scheduled classes. Remove or reassign those classes before deleting the group.',
+                ]);
+            }
+
+            CourseEnrollment::query()->where('classGroupId', $classGroupId)
+                ->update(['classGroupId' => null, 'updated_at' => now()]);
+            $group->delete();
+        }, 3);
+
+        return redirect()->route('admin.timetables.index')->with('success', 'Class group deleted; student course enrollments were kept and unassigned.');
+    }
+
     public function create(): View
     {
         return view('admin.timetableModule.timetable-form', $this->timetableFormData(new Timetable()));
@@ -137,6 +157,20 @@ class TimetableController extends Controller
         return redirect()->route('admin.timetables.index')->with('success', "Timetable slot {$updated->timetableId} was updated successfully.");
     }
 
+    public function destroy(string $timetableId): RedirectResponse
+    {
+        $slot = Timetable::findOrFail($timetableId);
+        if (Replacement::query()->where('timetableId', $slot->timetableId)->exists()) {
+            throw ValidationException::withMessages([
+                'timetableId' => 'This slot is referenced by replacement requests and cannot be deleted.',
+            ]);
+        }
+
+        $slot->delete();
+
+        return redirect()->route('admin.timetables.index')->with('success', "Timetable slot {$timetableId} was deleted.");
+    }
+
     public function lecturerTimetable(Request $request): View
     {
         $lecturerId = (string) $request->user()->userId;
@@ -162,26 +196,53 @@ class TimetableController extends Controller
         $groupIds = CourseEnrollment::query()->where('userId', $studentId)->where('status', 'active')
             ->whereNotNull('classGroupId')->pluck('classGroupId')->unique()->values();
 
+        $enrolledGroups = ClassGroup::with('course')->whereIn('classGroupId', $groupIds)->orderBy('groupCode')->get();
+        $courses = $enrolledGroups->pluck('course')->filter()->unique('courseId')->values();
+        $requestedCourse = $request->query('courseId');
+        if ($requestedCourse && !$courses->contains('courseId', $requestedCourse)) {
+            abort(404);
+        }
+        $courseFilter = $requestedCourse ?: null;
+        $visibleGroups = $enrolledGroups->when($courseFilter, fn ($groups) => $groups->where('courseId', $courseFilter)->values());
+        $visibleGroupIds = $visibleGroups->pluck('classGroupId');
+
         $requestedGroup = $request->query('classGroupId');
-        if ($requestedGroup && !$groupIds->contains($requestedGroup)) {
+        if ($requestedGroup && !$visibleGroupIds->contains($requestedGroup)) {
             abort(404);
         }
 
         $groupFilter = $requestedGroup ?: null;
         $slots = Timetable::with(['courseSubject.course', 'courseSubject.subject', 'classGroup', 'lecturer', 'venue'])
-            ->whereIn('classGroupId', $groupFilter ? [$groupFilter] : $groupIds)
-            ->when($request->query('courseSubjectId'), fn (Builder $query, $mapping) => $query->where('courseSubjectId', $mapping))
-            ->when($request->query('day'), fn (Builder $query, $day) => $query->where('dayOfWeek', $day))
+            ->whereIn('classGroupId', $groupFilter ? [$groupFilter] : $visibleGroupIds)
             ->orderByRaw("CASE dayOfWeek WHEN 'Monday' THEN 1 WHEN 'Tuesday' THEN 2 WHEN 'Wednesday' THEN 3 WHEN 'Thursday' THEN 4 WHEN 'Friday' THEN 5 WHEN 'Saturday' THEN 6 ELSE 7 END")
             ->orderBy('startTime')->get();
 
+        $days = $this->days();
+        $timeRanges = $slots->map(fn (Timetable $slot) => [
+            'key' => substr($slot->startTime, 0, 5).'|'.substr($slot->endTime, 0, 5),
+            'start' => substr($slot->startTime, 0, 5),
+            'end' => substr($slot->endTime, 0, 5),
+        ])->unique('key')->sortBy('start')->values();
+        $weeklyGrid = [];
+        foreach ($timeRanges as $range) {
+            foreach ($days as $day) {
+                $weeklyGrid[$range['key']][$day] = $slots->filter(fn (Timetable $slot) =>
+                    $slot->dayOfWeek === $day
+                    && substr($slot->startTime, 0, 5) === $range['start']
+                    && substr($slot->endTime, 0, 5) === $range['end']
+                )->values();
+            }
+        }
+
         return view('student.timetableModule.index', [
             'slots' => $slots,
-            'groups' => ClassGroup::whereIn('classGroupId', $groupIds)->orderBy('groupCode')->get(),
+            'groups' => $visibleGroups,
+            'courses' => $courses,
             'selectedGroup' => $groupFilter,
-            'selectedCourseSubject' => $request->query('courseSubjectId'),
-            'days' => $this->days(),
-            'selectedDay' => $request->query('day'),
+            'selectedCourse' => $courseFilter,
+            'days' => $days,
+            'timeRanges' => $timeRanges,
+            'weeklyGrid' => $weeklyGrid,
         ]);
     }
 
@@ -229,16 +290,27 @@ class TimetableController extends Controller
 
     private function validatedTimetable(Request $request): array
     {
-        return $request->validate([
+        $data = $request->validate([
             'courseSubjectId' => ['required', 'string', 'max:20', 'exists:course_subjects,courseSubjectId'],
             'classGroupId' => ['required', 'string', 'max:20', 'exists:class_groups,classGroupId'],
             'lecturerId' => ['required', 'string', 'max:20', 'exists:users,userId'],
             'venueId' => ['required', 'string', 'max:20', 'exists:venues,venueId'],
             'dayOfWeek' => ['required', Rule::in($this->days())],
-            'startTime' => ['required', 'date_format:H:i'],
-            'endTime' => ['required', 'date_format:H:i', 'after:startTime'],
+            'startTime' => ['required', 'date_format:H:i', 'regex:/^(?:(?:0[89]|1[0-8]):(?:00|30)|19:00)$/'],
+            'endTime' => ['required', 'date_format:H:i', 'after:startTime', 'regex:/^(?:(?:0[89]|1[0-9]):(?:00|30)|20:00)$/', 'before_or_equal:20:00'],
             'sessionType' => ['required', Rule::in(['Lecture', 'Practical', 'Tutorial'])],
+        ], [
+            'startTime.regex' => 'Start time must be between 8:00 AM and 7:00 PM in 30-minute intervals.',
+            'endTime.regex' => 'End time must use 30-minute intervals and be no later than 8:00 PM.',
         ]);
+
+        $startMinutes = ((int) substr($data['startTime'], 0, 2) * 60) + (int) substr($data['startTime'], 3, 2);
+        $endMinutes = ((int) substr($data['endTime'], 0, 2) * 60) + (int) substr($data['endTime'], 3, 2);
+        if (!in_array($endMinutes - $startMinutes, [60, 120], true)) {
+            throw ValidationException::withMessages(['endTime' => 'A class must be exactly 1 or 2 hours long.']);
+        }
+
+        return $data;
     }
 
     private function assertActiveCourse(string $courseId): void
